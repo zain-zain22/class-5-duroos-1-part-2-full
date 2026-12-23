@@ -1,5 +1,5 @@
 {
-  "version": 1796614036228,
+  "version": 1798001109589,
   "classes": [
     {
       "id": "cls_1",
@@ -32,14 +32,128 @@
         "ch_mxcol08gakf",
         "ch_mxcpl8yq3b8"
       ]
+    },
+    {
+      "id": "cls_mxzmnxyd0pv",
+      "name": "class 5",
+      "subjects": [
+        {
+          "id": "sub_mxzmp0pra84",
+          "name": "duroos 1",
+          "chapters": [
+            {
+              "id": "ch_mxzmp7iemno",
+              "name": "full",
+              "hidden": false
+            }
+          ]
+        },
+        {
+          "id": "sub_mxzmrevsyhv",
+          "name": "duroos 2",
+          "chapters": [
+            {
+              "id": "ch_mxzmrlr18jq",
+              "name": "full",
+              "hidden": false
+            }
+          ]
+        },
+        {
+          "id": "sub_mxzn74xjydu",
+          "name": "ഫിഖ്ഹ് part 2",
+          "chapters": [
+            {
+              "id": "ch_mxzn7f1vi8y",
+              "name": "full",
+              "hidden": false
+            }
+          ]
+        }
+      ],
+      "timetable": [
+        "ch_mxzmp7iemno",
+        "ch_mxzmrlr18jq",
+        "ch_mxzn7f1vi8y"
+      ]
     }
   ],
   "students": {
     "ilfathul islam": {
       "zain": {
-        "classId": "cls_mxcok69n3c6",
+        "classId": "cls_1",
+        "status": {}
+      },
+      "Rayan": {
+        "classId": "cls_mxzmnxyd0pv",
         "status": {
-          "ch_mxcol08gakf": "locked"
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "Ayan": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "Yaseen": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "Zahran": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "Zidan": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "Shahzad": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "Azim": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "Shaziya": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "Sulthana": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
         }
       }
     },
