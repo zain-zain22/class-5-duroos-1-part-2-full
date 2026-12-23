@@ -1,0 +1,25 @@
+{
+  "version": 1796612714857,
+  "quizInfo": {
+    "class": "class 2",
+    "subject": "duroos",
+    "part": "",
+    "chapter": "chapter 1",
+    "lessonName": "allahu",
+    "youtubeLink": "",
+    "lessonVideos": []
+  },
+  "questions": [
+    {
+      "qText": "sdfghjkkjhg",
+      "correctText": "asdfghj",
+      "wrong1Text": "sdfgh",
+      "wrong2Text": "sdfghj",
+      "qSrc": "",
+      "correctSrc": "",
+      "wrong1Src": "",
+      "wrong2Src": "",
+      "hidden": false
+    }
+  ]
+}

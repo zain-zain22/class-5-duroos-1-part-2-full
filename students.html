@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ഡിജിറ്റൽ സൗണ്ട് ബുക്ക് - മാസ്റ്റർ സ്റ്റുഡന്റ് പാനൽ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --secondary: #3498db;
+    --success: #2ecc71;
+    --danger: #e74c3c;
+    --warning: #f1c40f;
+    --purple: #9b59b6;
+    --gold: #ffd700;
+    --dark-bg: #0a192f;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Segoe UI', "Noto Sans Malayalam", sans-serif; background: #eef2f3; margin: 0; padding: 0; user-select: none; color: #2c3e50; }
+
+  .view-screen { display: none; width: 100%; min-height: 100vh; padding: 15px; position: relative; box-sizing: border-box; }
+  .active-view { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+
+  .panel-card { background: #ffffff; width: 100%; max-width: 600px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); padding: 20px; text-align: center; border-top: 6px solid var(--secondary); margin: 10px auto; position: relative; }
+
+  select, input[type="text"] { width: 100%; padding: 12px; margin: 8px 0 15px 0; border-radius: 8px; border: 2px solid #bdc3c7; font-size: 16px; background: #fff; outline: none; }
+  button { display: block; width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin: 8px 0; color: white; background: var(--secondary); box-shadow: 0 3px 6px rgba(0,0,0,0.1); transition: all 0.2s ease; text-align: center; }
+  button:active { transform: scale(0.98); }
+  .btn-green { background: var(--success); }
+  .btn-purple { background: var(--purple); }
+  .btn-orange { background: #e67e22; }
+  .btn-danger { background: var(--danger); }
+  .btn-lock { background: #95a5a6 !important; opacity: 0.65; cursor: not-allowed; }
+
+  .app-header { width: 100%; max-width: 600px; display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 10px 15px; border-radius: 10px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+  .student-badge { font-weight: bold; color: var(--primary); font-size: 14px; }
+  .score-badge-header { background: #fee2e2; color: #b91c1c; padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: bold; }
+
+  .menu-list { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 10px; }
+  .menu-card { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border: 1px solid #e2e8f0; padding: 14px; border-radius: 10px; font-weight: bold; text-align: left; transition: 0.2s; }
+  .menu-card-title { font-size: 15px; color: #334155; display: flex; align-items: center; gap: 10px; }
+  .menu-card-btn { width: auto; padding: 8px 14px; margin: 0; font-size: 13px; }
+
+  body.page-rotated .panel-card-video { transform: rotate(90deg); transform-origin: center center; }
+  .video-container-wrapper { display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .video-wrapper { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; background: #000; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+  .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+  .transparent-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: transparent; z-index: 10; }
+  .side-controls { display: flex; gap: 10px; justify-content: center; width: 100%; margin-top: 15px; }
+
+  .verify-modal { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 20; border-radius: 15px; flex-direction: column; justify-content: center; align-items: center; padding: 20px; color: white; }
+
+  .book-container { position: relative; width: 100%; background: #000; border: 3px solid #2c3e50; border-radius: 8px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+  .book-container img { width: 100%; height: auto; display: block; }
+  #playbackEngine { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+
+  .master-speaker-btn { background: #3b82f6; color: white; width: 64px; height: 64px; border-radius: 50%; border: none; font-size: 24px; cursor: pointer; margin: 10px auto; display: flex; align-items: center; justify-content: center; }
+  .letter-block { display: inline-block; padding: 10px 18px; margin: 4px; border: 2px solid #cbd5e1; border-radius: 8px; cursor: pointer; font-size: 32px; font-family: 'Amiri', serif; background: #fff; font-weight: bold; }
+  .letter-block.wrong { background: #fee2e2; border-color: red; }
+  .letter-block.disabled { opacity: 0.2; pointer-events: none; background: #e2e8f0; }
+  .arabic-text-output { font-size: 34px; color: #047857; min-height: 50px; margin: 15px 0; font-family: 'Amiri', serif; direction: rtl; }
+  
+  .hw-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center; padding: 15px; }
+  .hw-modal-content { background: white; padding: 18px; border-radius: 16px; width: 100%; max-width: 420px; text-align: center; position: relative; }
+  .hw-canvas-container { border: 3px solid #2ecc71; background: #fafafa; width: 100%; margin: 12px 0; position: relative; height: 250px; border-radius: 8px; overflow: hidden; }
+  #hwShowBoard { width: 100%; height: 100%; display: block; position: absolute; top: 0; left: 0; }
+  #movingHand { position: absolute; width: 85px; height: auto; pointer-events: none; z-index: 10; display: none; transform: translate(-23px, -30px); }
+
+  .speech-output { background: #eef9f5; border: 1px solid #2ecc71; padding: 12px; border-radius: 8px; margin-top: 10px; min-height: 60px; font-size: 15px; color: #27ae60; text-align: left; }
+  .mic-btn { background: var(--danger); color: white; border: none; font-size: 16px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; }
+  .mic-btn.recording { background: var(--success); animation: pulse 1s infinite; }
+  @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
+
+  .slide-box { min-height: 180px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #2c3e50; line-height: 1.6; padding: 20px; background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px; margin: 15px 0; font-weight: 600; }
+  .progress-bar-container { background: #edf2f7; height: 8px; border-radius: 4px; overflow: hidden; margin-bottom: 15px; }
+  .progress-bar { background: linear-gradient(90deg, #e74c3c, #f39c12); height: 100%; width: 0%; transition: width 0.3s; }
+
+  .quiz-wrapper { background: rgba(10, 34, 64, 0.95); padding: 20px; border-radius: 20px; border: 3px solid var(--gold); color: white; width: 100%; text-align: center; }
+  .info-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 12px; }
+  .info-table td { padding: 6px; border: 1px solid rgba(255, 215, 0, 0.3); background: rgba(255, 215, 0, 0.05); color: var(--gold); }
+  #question-box { font-size: 1.15rem; min-height: 80px; text-align: center; line-height: 1.5; background: rgba(255, 215, 0, 0.05); padding: 15px; border-radius: 12px; border: 1px solid rgba(255, 215, 0, 0.3); margin-bottom: 12px; }
+  .option-wrapper { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; width: 100%; opacity: 0; transform: translateY(10px); transition: 0.3s; }
+  .option-wrapper.show { opacity: 1; transform: translateY(0); }
+  .btn-quiz-opt { width: 100%; padding: 12px; border: 1px solid var(--gold); border-radius: 40px; font-size: 15px; font-weight: bold; background: linear-gradient(180deg, #004488 0%, #001122 100%); color: white; text-align: right; padding-right: 20px; margin: 0; }
+  .option-speaker { width: 45px; background: #e74c3c; color: white; border: 1px solid var(--gold); border-radius: 40px; padding: 10px 0; text-align: center; font-size: 15px; margin: 0; }
+  .btn-quiz-opt.correct { background: #2ecc71 !important; color: white !important; text-align: center; padding-right: 0; }
+  .btn-quiz-opt.wrong { background: #e74c3c !important; color: white !important; text-align: center; padding-right: 0; }
+
+  .certificate-card { border: 4px double var(--gold); padding: 25px 15px; border-radius: 15px; background: #001122; color: white; text-align: center; margin-top: 10px; }
+  .cert-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed rgba(255,215,0,0.2); font-size: 14px; }
+  .cert-badge-box { background: var(--gold); color: black; padding: 12px; border-radius: 8px; margin: 15px 0; font-size: 20px; font-weight: 900; }
+
+  .loading-layer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.95); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; font-size: 18px; font-weight: bold; color: #2c3e50; }
+  .chap-row { display:flex; flex-wrap:wrap; gap:14px; justify-content:flex-start; }
+  .chap-wrap { width:86px; display:flex; flex-direction:column; align-items:center; }
+  .chap-round { width:78px; height:78px; border-radius:50%; margin:0; padding:4px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:3px solid; color:#fff; line-height:1.1; }
+  .chap-round b { font-size:24px; } .chap-round small { font-size:10px; }
+  .chap-unlocked { background:#2ecc71; border-color:#27ae60; box-shadow:0 3px 8px rgba(46,204,113,.4); }
+  .chap-pending { background:#f1c40f; border-color:#d4ac0d; } .chap-locked { background:#b2bec3; border-color:#95a5a6; }
+  .chap-label { font-size:12px; color:#2c3e50; margin-top:5px; text-align:center; word-break:break-word; font-weight:bold; }
+</style>
+</head>
+<body>
+
+  <div id="loadingLayer" class="loading-layer">
+    <i class="fa-solid fa-spinner fa-spin fa-2x" style="color:#3498db; margin-bottom:12px;"></i>
+    <span>ഡാറ്റ ശേഖരിക്കുന്നു, ദയവായി കാത്തിരിക്കുക...</span>
+  </div>
+
+  <div id="viewLogin" class="view-screen active-view">
+    <div class="panel-card" style="border-top-color: #3498db;">
+      <h1 style="margin:5px 0; font-size:24px;">📖 സൗണ്ട് ബുക്ക്</h1>
+      <h3 style="color:#7f8c8d; margin-top:0; font-size:15px;">വിദ്യാർത്ഥികളുടെ പാനൽ</h3>
+      <hr style="border: 0; border-top: 1px dashed #ddd; margin: 15px 0;">
+      
+      <label style="display:block; text-align:left; font-weight:bold; color:#34495e; font-size:14px;">🏫 മദ്രസ തിരഞ്ഞെടുക്കുക:</label>
+      <select id="madrasaSelect" onchange="onMadrasaChanged()"></select>
+      
+      <label style="display:block; text-align:left; font-weight:bold; color:#34495e; font-size:14px;">👤 കുട്ടിയുടെ പേര്:</label>
+      <select id="studentSelect"></select>
+      
+      <button class="btn-green" onclick="submitLogin()">പ്രവേശിക്കുക 🚀</button>
+    </div>
+  </div>
+
+  <div id="viewChapters" class="view-screen">
+    <div class="app-header"><span class="student-badge" id="chapterStudentBadge">👤 -</span></div>
+    <div class="panel-card" style="border-top-color:#e67e22;">
+      <h2 id="chapterClassTitle" style="margin:0 0 4px 0; font-size:20px;">🎓</h2>
+      <p style="color:#7f8c8d; font-size:13px; margin:0 0 5px 0;">പഠിക്കാനുള്ള ചാപ്റ്റർ തിരഞ്ഞെടുക്കുക (🔒 പൂട്ടിയവ അധ്യാപകൻ തുറക്കും):</p>
+      <div id="chapterMenuList"></div>
+      <button style="background:#7f8c8d; margin-top:20px; font-size:14px; padding:10px;" onclick="location.reload()">🔙 പ്രൊഫൈൽ മാറ്റുക</button>
+    </div>
+  </div>
+
+  <div id="viewDashboard" class="view-screen">
+    <div class="app-header">
+      <span class="student-badge" id="headerStudentBadge">👤 -</span>
+      <span class="score-badge-header" id="headerScoreBadge">പെനാൽറ്റി പോയിന്റ്: 0</span>
+    </div>
+
+    <div class="panel-card" style="border-top-color: #2ecc71;">
+      <h2 style="margin:0 0 5px 0; font-size:20px;">പഠന ഘട്ടങ്ങൾ</h2>
+      <p id="dashChapterTitle" style="display:none; font-weight:bold; color:#e67e22; font-size:15px; margin:0 0 6px 0;"></p>
+      <p style="color:#7f8c8d; font-size:13px; margin-bottom:15px;">ക്രമപ്രകാരം ഓരോ ഘട്ടവും പൂർത്തിയാക്കുക:</p>
+      
+      <div class="menu-list">
+        <div class="menu-card" id="mCardVideo">
+          <span class="menu-card-title">1. 🎥 പഠന വീഡിയോ</span>
+          <button class="btn-green menu-card-btn" id="mBtnVideo" onclick="startModule('video')">തുടങ്ങുക</button>
+        </div>
+        <div class="menu-card" id="mCardRevision" style="opacity:0.6;">
+          <span class="menu-card-title">2. 📖 റീഡിങ് ടൈം റിവിഷൻ</span>
+          <button class="btn-lock menu-card-btn" id="mBtnRevision" disabled>🔒</button>
+        </div>
+        <div class="menu-card" id="mCardBookWord" style="opacity:0.6;">
+          <span class="menu-card-title">3. 🔤 പാഠപുസ്തക വാക്ക് ചലഞ്ച്</span>
+          <button class="btn-lock menu-card-btn" id="mBtnBookWord" disabled>🔒</button>
+        </div>
+        <div class="menu-card" id="mCardWord" style="opacity:0.6;">
+          <span class="menu-card-title">4. 🧠 സൂപ്പർ വേർഡ് ചലഞ്ച്</span>
+          <button class="btn-lock menu-card-btn" id="mBtnWord" disabled>🔒</button>
+        </div>
+        <div class="menu-card" id="mCardReading" style="opacity:0.6;">
+          <span class="menu-card-title">5. 🎤 വായനാ വേദി</span>
+          <button class="btn-lock menu-card-btn" id="mBtnReading" disabled>🔒</button>
+        </div>
+        <div class="menu-card" id="mCardPoints" style="opacity:0.6;">
+          <span class="menu-card-title">6. 📌 പ്രധാന പോയിന്റുകൾ</span>
+          <button class="btn-lock menu-card-btn" id="mBtnPoints" disabled>🔒</button>
+        </div>
+        <div class="menu-card" id="mCardQPrac" style="opacity:0.6;">
+          <span class="menu-card-title">7. 📝 ക്വിസ്സ് പ്രാക്ടീസ്</span>
+          <button class="btn-lock menu-card-btn" id="mBtnQPrac" disabled>🔒</button>
+        </div>
+        <div class="menu-card" id="mCardQChal" style="opacity:0.6;">
+          <span class="menu-card-title">8. 🏆 ഫൈനൽ ക്വിസ്സ് ചലഞ്ച്</span>
+          <button class="btn-lock menu-card-btn" id="mBtnQChal" disabled>🔒</button>
+        </div>
+        <div class="menu-card" id="mCardCert" style="opacity:0.6; background:#fef9e7;">
+          <span class="menu-card-title">9. 📜 മാസ്റ്റർ സർട്ടിഫിക്കറ്റ്</span>
+          <button class="btn-lock menu-card-btn" id="mBtnCert" disabled>🔒</button>
+        </div>
+        <div class="menu-card" id="mCardWorksheet" style="opacity:0.6; background:#eaf4fc;">
+          <span class="menu-card-title">10. 📄 വർക്ക്ഷീറ്റ്</span>
+          <button class="btn-lock menu-card-btn" id="mBtnWorksheet" disabled>🔒</button>
+        </div>
+      </div>
+
+      <button id="btnBackToChapters" style="display:none; background:#e67e22; margin-top:20px; font-size:14px; padding:10px;" onclick="showChapterList()">📚 മറ്റൊരു ചാപ്റ്റർ തിരഞ്ഞെടുക്കുക</button>
+      <button style="background:#7f8c8d; margin-top:12px; font-size:14px; padding:10px;" onclick="location.reload()">🔙 പ്രൊഫൈൽ മാറ്റുക</button>
+    </div>
+  </div>
+
+  <div id="viewVideo" class="view-screen">
+    <div class="panel-card panel-card-video" style="border-top-color: #3498db;">
+      <div class="verify-modal" id="verifyModal">
+        <h3>🙋‍♂️ നിങ്ങൾ ഇവിടെത്തന്നെയുണ്ടോ?</h3>
+        <p style="color:#ddd; font-size:14px; margin-bottom:15px;">പഠനം തുടരുന്നതിനായി താഴെ ക്ലിക്ക് ചെയ്യുക:</p>
+        <button style="background:#f1c40f; color:#2c3e50; font-weight:bold;" onclick="resumeVideoLesson()">അതെ, ഞാൻ പഠിക്കുകയാണ് 👍</button>
+      </div>
+
+      <h3 style="margin-top:0;" id="vidTitle">പാഠം ലോഡ് ചെയ്യുന്നു...</h3>
+      <div style="font-size:13px; color:#16a085; font-weight:600; margin-bottom:12px;" id="vidSubTitle">-</div>
+
+      <div class="video-container-wrapper">
+        <div class="video-wrapper">
+          <div class="transparent-overlay"></div>
+          <div id="player"></div>
+        </div>
+        
+        <div class="side-controls">
+          <button class="btn-green" id="playPauseBtn" onclick="togglePlayPauseVideo()"><i class="fa-solid fa-play"></i> പ്ലേ</button>
+          <button class="btn-purple" id="rotateBtn" onclick="togglePageRotationVideo()"><i class="fa-solid fa-expand"></i> വലുതാക്കുക</button>
+        </div>
+      </div>
+
+            <button class="btn-green btn-lock" id="videoFinishBtn" style="margin-top:20px;" onclick="finishModule('video')" disabled>വീഡിയോ കണ്ടു തീരുന്നതുവരെ കാത്തിരിക്കുക ⏳</button>
+    </div>
+  </div>
+
+  <div id="viewRevision" class="view-screen">
+    <div class="panel-card" style="border-top-color: #9b59b6;">
+      <h3 style="margin-top:0;">📖 റീഡിങ് ടൈം</h3>
+      <div style="font-size:13px; color:#7f8c8d; margin-bottom:10px;" id="revisionProgressText">പേജ്: 0 / 0</div>
+
+      <div class="book-container">
+        <img id="revisionBookImg" src="" alt="Book Page">
+        <svg id="playbackEngine" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+      </div>
+
+      <button class="btn-green" id="nextWordBtn" style="margin-top:15px;" onclick="stepToNextWord()">അടുത്ത വാക്ക് ➡️</button>
+      <button style="background:#7f8c8d; margin-top:5px;" onclick="exitToDashboard()">❌ നിർത്തുക</button>
+    </div>
+  </div>
+
+  <div id="viewWord" class="view-screen">
+    <div class="panel-card" style="border-top-color: #1e3a8a;">
+      <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:bold; color:#1e40af; margin-bottom:10px;">
+        <span id="wordLevelProgress">വാക്ക്: 0 / 0</span>
+        <span>പെനാൽറ്റി പോയിന്റ്: <span id="wordLivePenalty" style="color:var(--danger)">0</span></span>
+      </div>
+
+      <button class="master-speaker-btn" id="wordSpeakerBtn" onclick="playCurrentWordAudio()"><i class="fa-solid fa-volume-high"></i></button>
+      <div id="malWordDisplay" style="font-size:20px; font-weight:bold; margin:10px 0; color:var(--primary);">---</div>
+      <div class="arabic-text-output" id="arabicOutput"></div>
+      <div class="letters-pool" id="lettersPool"></div>
+    </div>
+  </div>
+
+  <div id="hwModal" class="hw-modal">
+    <div class="hw-modal-content">
+      <h3 style="color:#2ecc71; margin:0 0 5px 0;"><i class="fa-solid fa-circle-check"></i> മിടുക്കൻ!</h3>
+      <p style="font-size:12px; color:#555; margin:0;">അറബിക് അക്ഷരങ്ങൾ എഴുതുന്നത് ശ്രദ്ധിക്കൂ:</p>
+      <div class="hw-canvas-container" id="canvasArea">
+        <svg id="hwShowBoard" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"></svg>
+        <img id="movingHand" src="hand.png" alt="Hand Drawing">
+      </div>
+      <button class="btn-green" style="margin:0;" onclick="closeHwModalAndContinue()">അടുത്ത വാക്ക് <i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+  </div>
+
+    <div id="viewReading" class="view-screen">
+    <div class="panel-card" style="border-top-color: #9b59b6;">
+      <h3 style="margin-top:0;">🎤 വായനാ വേദി</h3>
+      
+      <label style="display:block; text-align:left; font-weight:bold; font-size:13px;">📚 പാഠം തിരഞ്ഞെടുക്കുക:</label>
+      <select id="readingLessonSelect" onchange="onReadingLessonChanged()"></select>
+
+      <!-- വാട്സാപ്പിലേക്ക് വോയിസ് അയക്കാനുള്ള ബട്ടൺ -->
+      <a href="https://wa.me/918848939767?text=Voice%20Recording" target="_blank" style="text-decoration: none;">
+          <div style="background-color: #25D366; color: white; padding: 14px; border-radius: 8px; text-align: center; font-weight: bold; margin: 15px 0 10px 0; display: flex; align-items: center; justify-content: center; gap: 10px;">
+              <span>💬 8848939767 നമ്പറിലേക്ക് വോയിസ് അയക്കുക</span>
+          </div>
+      </a>
+
+      <!-- വാട്സാപ്പിൽ നിന്നും ലഭിച്ച ടെക്സ്റ്റ് പേസ്റ്റ് ചെയ്യാനുള്ള ബോക്സ് -->
+      <label style="display:block; text-align:left; font-weight:bold; font-size:13px; margin-top:10px;">📋 വാട്സാപ്പിൽ നിന്നും ലഭിച്ച ടെക്സ്റ്റ് ഇവിടെ പേസ്റ്റ് ചെയ്യുക:</label>
+      <textarea id="whatsappTextInput" rows="4" placeholder="വാട്സാപ്പിൽ തിരികെ ലഭിച്ച ടെക്സ്റ്റ് കോപ്പി ചെയ്ത് ഇവിടെ പേസ്റ്റ് ചെയ്യുക..." style="width: 100%; padding: 12px; margin: 8px 0 15px 0; border-radius: 8px; border: 2px solid #bdc3c7; font-size: 15px; outline: none; background: #fff;"></textarea>
+
+      <!-- ഫലം കണക്കാക്കാനുള്ള ബട്ടൺ -->
+      <button class="btn-green" onclick="calculateWhatsappReadingResult()">
+        🧮 ഫലം കണക്കാക്കുക
+      </button>
+
+      <div id="readingResultBox" style="display:none; margin-top:15px; background:#fff3e0; padding:12px; border-radius:8px; border:1px solid #ffe0b2;">
+        <h4 style="margin:0 0 5px 0; color:#d35400;">📊 വായനക്കാരുടെ ഫലം</h4>
+        <div>കൃത്യത (Accuracy): <b id="readingAccuracyVal" style="font-size:18px; color:#27ae60;">0%</b></div>
+        <button class="btn-green" style="margin-top:10px;" onclick="finishModule('reading')">അടുത്ത ഘട്ടത്തിലേക്ക് കടക്കാം ➡️</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="viewPoints" class="view-screen">
+    <div class="panel-card" style="border-top-color: #e74c3c;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="font-size:13px; font-weight:bold; color:#e74c3c;">📌 പ്രധാന പോയിന്റുകൾ</span>
+        <span style="font-size:13px; color:#7f8c8d;" id="pointSlideCounter">Slide 0/0</span>
+      </div>
+
+      <div class="progress-bar-container">
+        <div class="progress-bar" id="pointProgressBar"></div>
+      </div>
+
+      <div class="slide-box" id="pointSlideText">ലോഡ് ചെയ്യുന്നു...</div>
+
+      <div style="font-size:13px; color:#475569; margin-bottom:15px;" id="pointAudioStatus">
+        <i class="fa-solid fa-volume-high"></i> <span id="pointStatusText">ഓഡിയോ കേൾക്കുക...</span>
+      </div>
+
+      <button class="btn-green" id="pointNextBtn" onclick="nextPointSlide()" disabled>അടുത്ത പോയിന്റ് ➡️</button>
+    </div>
+  </div>
+
+  <div id="viewQuiz" class="view-screen">
+    <div class="quiz-wrapper" style="max-width:500px;">
+      <h3 style="margin:0 0 10px 0; color:var(--gold);" id="quizModuleHeading">ക്വിസ്സ് റൂം</h3>
+
+      <div style="display:flex; justify-content:space-between; margin-bottom:10px; color:var(--gold); font-size:13px; font-weight:bold;">
+        <span id="quizProgressDisplay">ചോദ്യം: 0/0</span>
+        <span id="quizPenaltyDisplay">പെനാൽറ്റി: +0</span>
+      </div>
+
+      <table class="info-table"> 
+        <tr> 
+          <td id="qInfoClass"><b>ക്ലാസ്:</b> -</td> 
+          <td id="qInfoSubject"><b>വിഷയം:</b> -</td> 
+        </tr> 
+        <tr> 
+          <td id="qInfoChapter"><b>ചാപ്റ്റർ:</b> -</td> 
+          <td id="qInfoLesson"><b>പാഠം:</b> -</td> 
+        </tr> 
+      </table>
+
+      <div id="question-box"></div>
+      <button style="background:#9b59b6; width:auto; padding:5px 12px; font-size:12px; margin:0 auto 10px auto;" onclick="playQuizAudio('q')">🔊 ചോദ്യം വീണ്ടും കേൾക്കുക</button> 
+
+      <div id="quizOptionsContainer"></div>
+
+      <button class="btn-green hidden" id="quizNextBtn" style="margin-top:12px;" onclick="nextQuizQuestion()">അടുത്ത ചോദ്യം ➡️</button>
+    </div>
+  </div>
+
+  <div id="viewMasterCert" class="view-screen">
+    <div class="panel-card" style="border-top-color: var(--gold); background: #001122; color: white;">
+      <div class="certificate-card">
+        <h2 style="color:var(--gold); margin-top:0;">🎓 മാസ്റ്റർ വിജയാ സർട്ടിഫിക്കറ്റ്</h2>
+        <p style="font-size:13px; color:#ccc;">അഭിനന്ദനങ്ങൾ! മുഴുവൻ പാഠഭാഗങ്ങളും നിങ്ങൾ വിജയകരമായി പഠിച്ചു തീർത്തിരിക്കുന്നു.</p>
+        
+        <div style="border-top:1px dashed #444; margin:10px 0;"></div>
+
+        <div class="cert-row"><span>കുട്ടിയുടെ പേര്:</span> <b id="mCertStudentName" style="color:var(--gold)">-</b></div>
+        <div class="cert-row"><span>മദ്രസ:</span> <b id="mCertMadrasaName">-</b></div>
+        <div class="cert-row"><span>ആകെ പെനാൽറ്റി പോയിന്റ്:</span> <b id="mCertTotalPenalty" style="color:var(--danger)">0 (കുറഞ്ഞ തെറ്റുകൾ)</b></div>
+        <div class="cert-row"><span>വായനാ കൃത്യത (Accuracy):</span> <b id="mCertReadingAccuracy" style="color:var(--success)">0%</b></div>
+        <div class="cert-row"><span>പൂർത്തിയാക്കിയ തീയതി:</span> <b id="mCertDate">-</b></div>
+
+        <div class="cert-badge-box">🌟 ALL MODULES COMPLETED 🌟</div>
+
+        <canvas id="masterCertCanvas" width="800" height="580" style="display:none;"></canvas>
+
+        <button class="btn-green" style="margin-top:15px;" onclick="downloadMasterCertificate()">
+          <i class="fa-solid fa-download"></i> സർട്ടിഫിക്കറ്റ് ഡൗൺലോഡ് ചെയ്യുക
+        </button>
+      </div>
+
+      <button style="background:#7f8c8d; margin-top:15px;" onclick="exitToDashboard()">🔙 മെനുവിലേക്ക് മടങ്ങുക</button>
+    </div>
+  </div>
+
+  <audio id="globalAudioPlayer" style="display:none;"></audio>
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+  let masterList = {};
+  let workPdfUrl = "";
+  let bookData = {};
+  let quizData = {};
+  let readingLessons = [];
+  let pointsData = [];
+  let wordData = [];
+
+  let currentStudent = "";
+  let currentMadrasa = "";
+
+  const globalAudio = document.getElementById('globalAudioPlayer');
+  let ytPlayer;
+
+  let userStats = {
+    penaltyPoints: 0,
+    readingAccuracy: 100,
+    progress: { video: false, revision: false, bookword: false, word: false, reading: false, points: false, qprac: false, qchal: false }
+  };
+
+  let isVideoPlaying = false;
+  let videoPauseTimer = null;
+  let isPageRotated = false;
+
+  let revisionPagesList = [];
+  let currentRevIdx = 0;
+  let currentRevZoneIdx = -1;
+  let isWordAudioFinished = true;
+
+  let wordActiveList = [];
+  let currentWordIdx = 0;
+  let currentTypedLetters = [];
+  let targetLettersSequence = [];
+  let hwIntervalsMemory = [];
+
+  let currentTargetReadingText = "";
+  let speechRecognitionObj;
+  let isSpeechRecording = false;
+  let finalSpeechTranscript = "";
+
+  let currentPointIdx = 0;
+
+  let quizMode = 'practice';
+  let activeQuizQuestions = [];
+  let currentQuizQuestion = null;
+  let quizOptionClicked = false;
+
+  window.onload = async function() {
+    await fetchBackendData();
+  };
+
+  async function fetchBackendData() {
+    let t = Date.now();
+    try {
+      let [r1, r2, r3, r4, r5, r6, r7] = await Promise.all([
+        fetch(`data/master_list.json?t=${t}`).then(res => res.ok ? res.json() : {}).catch(() => ({})),
+        fetch(`data/data_book.json?t=${t}`).then(res => res.ok ? res.json() : {}).catch(() => ({})),
+        fetch(`data/quiz_data.json?t=${t}`).then(res => res.ok ? res.json() : {}).catch(() => ({})),
+        fetch(`data/data_reading.json?t=${t}`).then(res => res.ok ? res.json() : {}).catch(() => ({})),
+        fetch(`data/data_points.json?t=${t}`).then(res => res.ok ? res.json() : {}).catch(() => ({})),
+        fetch(`data/data.json?t=${t}`).then(res => res.ok ? res.json() : {}).catch(() => ({})),
+        fetch(`data/work_pdf.json?t=${t}`).then(res => res.ok ? res.json() : {}).catch(() => ({}))
+      ]);
+      workPdfUrl = (r7 && r7.pdf) ? r7.pdf : "";
+
+      masterList = r1;
+      bookData = r2;
+      quizData = r3;
+      readingLessons = (r4.lessons || []).filter(l => !l.hidden);
+      pointsData = (r5.points || []).filter(p => !p.hidden);
+      wordData = (r6.words || []).filter(w => !w.hidden && !w.isHidden);
+
+      populateLoginDropdowns();
+    } catch(e) {
+      console.error("Backend fetch error:", e);
+    } finally {
+      document.getElementById('loadingLayer').style.display = 'none';
+    }
+  }
+
+  function populateLoginDropdowns() {
+    const mSel = document.getElementById('madrasaSelect');
+    mSel.innerHTML = "";
+    let madrasas = Object.keys(masterList).sort();
+    if(madrasas.length === 0) {
+      mSel.innerHTML = `<option>ഡാറ്റ ലഭ്യമല്ല</option>`;
+      return;
+    }
+    madrasas.forEach(m => {
+      let opt = document.createElement('option');
+      opt.value = m; opt.innerText = m;
+      mSel.appendChild(opt);
+    });
+    onMadrasaChanged();
+  }
+
+  function onMadrasaChanged() {
+    let m = document.getElementById('madrasaSelect').value;
+    let sSel = document.getElementById('studentSelect');
+    sSel.innerHTML = "";
+    if(!m || !masterList[m]) return;
+    masterList[m].sort().forEach(s => {
+      let opt = document.createElement('option');
+      opt.value = s; opt.innerText = s;
+      sSel.appendChild(opt);
+    });
+  }
+
+  function showView(viewId) {
+    document.querySelectorAll('.view-screen').forEach(s => s.classList.remove('active-view'));
+    document.getElementById(viewId).classList.add('active-view');
+  }
+
+  function submitLogin() {
+    currentMadrasa = document.getElementById('madrasaSelect').value;
+    currentStudent = document.getElementById('studentSelect').value;
+
+    if(!currentMadrasa || !currentStudent || currentMadrasa === "ഡാറ്റ ലഭ്യമല്ല") {
+      return alert("ദയവായി മദ്രസയും കുട്ടിയുടെ പേരും തിരഞ്ഞെടുക്കുക!");
+    }
+
+    let savedKey = `stats_${currentStudent}_${currentMadrasa}`;
+    let saved = localStorage.getItem(savedKey);
+    if(saved) {
+      userStats = JSON.parse(saved);
+    }
+
+    document.getElementById('headerStudentBadge').innerText = `👤 ${currentStudent} (${currentMadrasa})`;
+    updateHeaderScore();
+    updateDashboardMenuLocks();
+    showView('viewDashboard');
+  }
+
+  function updateHeaderScore() {
+    document.getElementById('headerScoreBadge').innerText = `പെനാൽറ്റി പോയിന്റ്: ${userStats.penaltyPoints}`;
+    let savedKey = `stats_${currentStudent}_${currentMadrasa}`;
+    localStorage.setItem(savedKey, JSON.stringify(userStats));
+  }
+
+  function addPenalty(pts = 10) {
+    userStats.penaltyPoints += pts;
+    updateHeaderScore();
+  }
+
+  function getModuleHasData() {
+    let info = bookData.globalInfo || {};
+    let pages = (bookData.pages || []).filter(p => !p.hidden);
+    let qs = (quizData.questions || []).filter(q => !q.hidden && !q.isHidden);
+    return {
+      video: !!extractVideoId(getVideoLink()),
+      revision: pages.length > 0,
+      bookword: getBookWordList().length > 0,
+      word: wordData.length > 0,
+      reading: readingLessons.length > 0,
+      points: pointsData.length > 0,
+      qprac: qs.length > 0,
+      qchal: qs.length > 0
+    };
+  }
+
+  function updateDashboardMenuLocks() {
+    let has = getModuleHasData();
+    let order = [
+      ['video', 'mCardVideo', 'mBtnVideo'],
+      ['revision', 'mCardRevision', 'mBtnRevision'],
+      ['bookword', 'mCardBookWord', 'mBtnBookWord'],
+      ['word', 'mCardWord', 'mBtnWord'],
+      ['reading', 'mCardReading', 'mBtnReading'],
+      ['points', 'mCardPoints', 'mBtnPoints'],
+      ['qprac', 'mCardQPrac', 'mBtnQPrac'],
+      ['qchal', 'mCardQChal', 'mBtnQChal']
+    ];
+    let allDone = true;
+
+    order.forEach(([key, cardId, btnId]) => {
+      let card = document.getElementById(cardId);
+      let btn = document.getElementById(btnId);
+      if(!has[key]) {
+        // ഡാറ്റ ഇല്ലാത്ത ഘട്ടം ഒഴിവാക്കപ്പെടും (സർട്ടിഫിക്കറ്റിന് ആവശ്യമില്ല)
+        if(card) card.style.opacity = '0.6';
+        if(btn) { btn.disabled = true; btn.className = "btn-lock menu-card-btn"; btn.innerText = "ഡാറ്റ ഇല്ല ⏭️"; }
+        return;
+      }
+      // എല്ലാ ഘട്ടവും ഏത് ക്രമത്തിലും തുറക്കാം
+      setMenuCardStatus(cardId, btnId, true, () => startModule(key));
+      if(userStats.progress[key]) {
+        if(btn) btn.innerText = "✅ പൂർത്തിയായി (വീണ്ടും ചെയ്യാം)";
+      } else {
+        allDone = false;
+      }
+    });
+
+    setActionCard('mCardCert', 'mBtnCert', allDone, "📥 സർട്ടിഫിക്കറ്റ് ഡൗൺലോഡ്", "🔒 എല്ലാം പൂർത്തിയാക്കുക",
+      () => { setupMasterCertModule(); downloadMasterCertificate(); });
+
+    if(!workPdfUrl) {
+      setActionCard('mCardWorksheet', 'mBtnWorksheet', false, "", "വർക്ക്ഷീറ്റ് ലഭ്യമല്ല", null);
+    } else {
+      setActionCard('mCardWorksheet', 'mBtnWorksheet', allDone, "📥 വർക്ക്ഷീറ്റ് ഡൗൺലോഡ്", "🔒 എല്ലാം പൂർത്തിയാക്കുക", downloadWorkSheet);
+    }
+  }
+
+  function setActionCard(cardId, btnId, isUnlocked, unlockedLabel, lockedLabel, onClickFn) {
+    let card = document.getElementById(cardId);
+    let btn = document.getElementById(btnId);
+    if(!card || !btn) return;
+    if(isUnlocked) {
+      card.style.opacity = '1';
+      btn.disabled = false;
+      btn.className = "btn-green menu-card-btn";
+      btn.innerText = unlockedLabel;
+      btn.onclick = onClickFn;
+    } else {
+      card.style.opacity = '0.6';
+      btn.disabled = true;
+      btn.className = "btn-lock menu-card-btn";
+      btn.innerText = lockedLabel;
+    }
+  }
+
+  function downloadWorkSheet() {
+    if(!workPdfUrl) return alert("വർക്ക്ഷീറ്റ് ലഭ്യമല്ല!");
+    let a = document.createElement('a');
+    a.href = workPdfUrl; a.download = "worksheet.pdf"; a.target = "_blank";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  function setMenuCardStatus(cardId, btnId, isUnlocked, onClickFn) {
+    let card = document.getElementById(cardId);
+    let btn = document.getElementById(btnId);
+    if(!card || !btn) return;
+
+    if(isUnlocked) {
+      card.style.opacity = '1';
+      btn.disabled = false;
+      btn.className = "btn-green menu-card-btn";
+      btn.innerText = "തുടങ്ങുക 🚀";
+      btn.onclick = onClickFn;
+    } else {
+      card.style.opacity = '0.6';
+      btn.disabled = true;
+      btn.className = "btn-lock menu-card-btn";
+      btn.innerText = "🔒";
+    }
+  }
+
+  function finishModule(modName) {
+    userStats.progress[modName] = true;
+    updateHeaderScore();
+    exitToDashboard();
+  }
+
+  function exitToDashboard() {
+    globalAudio.pause();
+    showView('viewDashboard');
+    updateDashboardMenuLocks();
+  }
+
+  function startModule(modType) {
+    if(modType === 'video') { setupVideoModule(); showView('viewVideo'); }
+    else if(modType === 'revision') { setupRevisionModule(); showView('viewRevision'); }
+    else if(modType === 'bookword') { setupBookWordModule(); showView('viewWord'); }
+    else if(modType === 'word') { setupWordModule(); showView('viewWord'); }
+    else if(modType === 'reading') { setupReadingModule(); showView('viewReading'); }
+    else if(modType === 'points') { setupPointsModule(); showView('viewPoints'); }
+    else if(modType === 'qprac') { setupQuizModule('practice'); showView('viewQuiz'); }
+    else if(modType === 'qchal') { setupQuizModule('challenge'); showView('viewQuiz'); }
+    else if(modType === 'cert') { setupMasterCertModule(); showView('viewMasterCert'); }
+  }
+
+  // പാഠം തിരിച്ചുള്ള ലിങ്കുകളിൽ ഏറ്റവും വലിയ പാഠം നമ്പറിൻ്റേത്; ഇല്ലെങ്കിൽ പൊതു ലിങ്ക്
+  function getVideoLink() {
+    let info = bookData.globalInfo || {};
+    let best = null;
+    (info.lessonVideos || []).forEach(v => {
+      if(v && extractVideoId(v.link) && (!best || (v.lesson || 0) > (best.lesson || 0))) best = v;
+    });
+    if(best) return best.link;
+    return info.youtubeLink || info.globalYoutubeLink || "";
+  }
+
+  function setupVideoModule() {
+    let info = bookData.globalInfo || {};
+    let lName = info.lessonName || info.globalLessonName || 'പഠന വീഡിയോ';
+    document.getElementById('vidTitle').innerText = `പാഠം: ${lName}`;
+    document.getElementById('vidSubTitle').innerText = `വിഷയം: ${info.subject || 'N/A'} | ക്ലാസ്: ${info.class || 'N/A'}`;
+
+    let ytLink = getVideoLink();
+    let vidId = extractVideoId(ytLink);
+
+    if(vidId) { initYoutubeIframe(vidId); }
+    else { document.getElementById('player').innerHTML = `<p style="color:white; padding-top:20%;">യൂട്യൂബ് ലിങ്ക് ലഭ്യമല്ല.</p>`; }
+  }
+
+  function extractVideoId(url) {
+    if(!url) return "";
+    let m = String(url).match(/(?:[?&]v=|youtu\.be\/|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : "";
+  }
+
+  function initYoutubeIframe(videoId) {
+    if (window.YT && window.YT.Player) {
+      ytPlayer = new YT.Player('player', {
+        videoId: videoId,
+        playerVars: { 'controls': 0, 'disablekb': 1, 'modestbranding': 1, 'rel': 0 },
+        events: { 'onStateChange': onVideoStateChange }
+      });
+    }
+  }
+
+  function togglePlayPauseVideo() {
+    if (!ytPlayer) return;
+    if (isVideoPlaying) { ytPlayer.pauseVideo(); } else { ytPlayer.playVideo(); }
+  }
+
+  function togglePageRotationVideo() {
+    isPageRotated = !isPageRotated;
+    let b = document.body;
+    let btn = document.getElementById('rotateBtn');
+    if(isPageRotated) {
+      b.classList.add('page-rotated');
+      btn.innerHTML = '<i class="fa-solid fa-compress"></i> ചെറുതാക്കുക';
+    } else {
+      b.classList.remove('page-rotated');
+      btn.innerHTML = '<i class="fa-solid fa-expand"></i> വലുതാക്കുക';
+    }
+  }
+
+    function onVideoStateChange(event) {
+    let btn = document.getElementById('playPauseBtn');
+    let finishBtn = document.getElementById('videoFinishBtn');
+
+    if (event.data == YT.PlayerState.PLAYING) {
+      isVideoPlaying = true;
+      btn.innerHTML = '<i class="fa-solid fa-pause"></i> പോസ്';
+      scheduleRandomVideoPause();
+    } else if (event.data == YT.PlayerState.PAUSED) {
+      isVideoPlaying = false;
+      btn.innerHTML = '<i class="fa-solid fa-play"></i> പ്ലേ';
+      clearTimeout(videoPauseTimer);
+    } else if (event.data == YT.PlayerState.ENDED) {
+      // വീഡിയോ പൂർണ്ണമായും പ്ലേ ചെയ്ത് തീർന്നാൽ മാത്രം ബട്ടൺ അൺലോക്ക് ആകും
+      isVideoPlaying = false;
+      if(finishBtn) {
+        finishBtn.disabled = false;
+        finishBtn.classList.remove('btn-lock');
+        finishBtn.innerHTML = 'വീഡിയോ കണ്ടു കഴിഞ്ഞു - അടുത്തതിലേക്ക് ➡️';
+      }
+    }
+  }
+
+
+  function scheduleRandomVideoPause() {
+    clearTimeout(videoPauseTimer);
+    let rTime = Math.floor(Math.random() * (90 - 30 + 1) + 30) * 1000;
+    videoPauseTimer = setTimeout(() => {
+      if (isVideoPlaying && ytPlayer) {
+        ytPlayer.pauseVideo();
+        document.getElementById('verifyModal').style.display = 'flex';
+      }
+    }, rTime);
+  }
+
+  function resumeVideoLesson() {
+    document.getElementById('verifyModal').style.display = 'none';
+    if(ytPlayer) ytPlayer.playVideo();
+  }
+
+  // പുതിയ പാഠം ആദ്യം (പാഠം നമ്പർ കൂടിയത് മുന്നിൽ); ഒരു പാഠത്തിനുള്ളിൽ പേജുകൾ ആദ്യം മുതൽ അവസാനം വരെ ക്രമത്തിൽ
+  function getPagesNewestLessonFirst() {
+    return (bookData.pages || []).filter(p => !p.hidden)
+      .map((p, i) => ({ p: p, i: i }))
+      .sort((x, y) => ((y.p.lesson || 1) - (x.p.lesson || 1)) || (x.i - y.i))
+      .map(o => o.p);
+  }
+
+  // പാഠപുസ്തക വാക്കുകൾ: ടെക്സ്റ്റും ശബ്ദവും ഉള്ളതും കുറഞ്ഞത് 2 അക്ഷരമുള്ളതും മാത്രം
+  function getBookWordList() {
+    let list = [];
+    getPagesNewestLessonFirst().forEach(page => {
+      (page.zones || []).forEach(z => {
+        let t = (z.text || "").trim();
+        if(t && z.audioSrc && splitArabicWord(t).length >= 2) {
+          list.push({ mal: "", arbiText: t, audio: z.audioSrc, writingPaths: z.writingPaths || null });
+        }
+      });
+    });
+    return list;
+  }
+
+  let wordModeKey = 'word';
+
+  function setupBookWordModule() {
+    let list = getBookWordList();
+    if(list.length === 0) {
+      alert("പാഠപുസ്തക വാക്കുകൾ ലഭ്യമല്ല! അടുത്ത ഘട്ടത്തിലേക്ക് സ്കിപ്പ് ചെയ്യുന്നു.");
+      finishModule('bookword');
+      return;
+    }
+    wordModeKey = 'bookword';
+    wordActiveList = list;
+    currentWordIdx = 0;
+    loadWordChallengeLevel();
+  }
+
+  function setupRevisionModule() {
+    let pages = (bookData.pages || []).filter(p => !p.hidden);
+    if(pages.length === 0) {
+      alert("പേജുകൾ ലഭ്യമല്ല! അടുത്ത ഘട്ടത്തിലേക്ക് കടക്കുന്നു.");
+      finishModule('revision');
+      return;
+    }
+    revisionPagesList = getPagesNewestLessonFirst();
+    currentRevIdx = 0;
+    loadRevisionPage();
+  }
+
+  function loadRevisionPage() {
+    let page = revisionPagesList[currentRevIdx];
+    document.getElementById('revisionProgressText').innerText = `പേജ്: ${currentRevIdx + 1} / ${revisionPagesList.length}`;
+    document.getElementById('revisionBookImg').src = page.image;
+    currentRevZoneIdx = -1;
+    isWordAudioFinished = true;
+    document.getElementById('playbackEngine').innerHTML = "";
+    setRevNextBtnStatus(false);
+  }
+
+  function setRevNextBtnStatus(disabled) {
+    let btn = document.getElementById('nextWordBtn');
+    btn.disabled = disabled;
+    btn.innerText = disabled ? "⏳ ഓഡിയോ പ്ലേ ചെയ്യുന്നു..." : "അടുത്ത വാക്ക് ➡️";
+  }
+
+  let revLineTimers = [];
+  function stepToNextWord() {
+    if(!isWordAudioFinished) return;
+    document.getElementById('playbackEngine').innerHTML = "";
+    let page = revisionPagesList[currentRevIdx];
+    currentRevZoneIdx++;
+
+    if(currentRevZoneIdx >= page.zones.length) {
+      if(currentRevIdx < revisionPagesList.length - 1) {
+        currentRevIdx++;
+        alert("🎯 ഈ പേജ് കഴിഞ്ഞു! അടുത്ത പേജിലേക്ക് പോകാം.");
+        loadRevisionPage();
+      } else {
+        alert("🎉 ഇന്നത്തെ റിവിഷൻ പൂർത്തിയായിരിക്കുന്നു!");
+        finishModule('revision');
+      }
+      return;
+    }
+
+    let zone = page.zones[currentRevZoneIdx];
+    isWordAudioFinished = false;
+    setRevNextBtnStatus(true);
+
+    globalAudio.src = zone.audioSrc;
+    globalAudio.play().catch(() => {
+      isWordAudioFinished = true;
+      setRevNextBtnStatus(false);
+    });
+
+    revLineTimers.forEach(clearInterval); revLineTimers = [];
+    let pageHasZoneLines = page.zones.some(z => Array.isArray(z.linePaths));
+    if(Array.isArray(zone.linePaths)) {
+      zone.linePaths.forEach(pts => animateReadingPathSvg(pts));
+    } else if(!pageHasZoneLines && page.readingPaths && page.readingPaths[currentRevZoneIdx]) {
+      animateReadingPathSvg(page.readingPaths[currentRevZoneIdx]);
+    }
+  }
+
+  globalAudio.addEventListener('ended', () => {
+    isWordAudioFinished = true;
+    setRevNextBtnStatus(false);
+  });
+
+  function animateReadingPathSvg(pathPoints) {
+    if(!pathPoints || pathPoints.length === 0) return;
+    let svg = document.getElementById('playbackEngine');
+    let g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    let paths = [];
+    for(let i=0; i<12; i++) {
+      let p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("transform", `translate(${(i-6)*0.3}, ${-(i-6)})`);
+      p.setAttribute("stroke", "#2980b9");
+      p.setAttribute("stroke-width", "2");
+      p.setAttribute("fill", "none");
+      p.setAttribute("stroke-linecap", "round");
+      p.setAttribute("d", `M ${pathPoints[0].x} ${pathPoints[0].y}`);
+      g.appendChild(p);
+      paths.push(p);
+    }
+    svg.appendChild(g);
+
+    let handImg = document.createElementNS("http://www.w3.org/2000/svg", "image");
+    handImg.setAttributeNS("http://www.w3.org/1999/xlink", "href", "hand.png");
+    handImg.setAttribute("width", "140"); handImg.setAttribute("height", "140");
+    handImg.setAttribute("x", pathPoints[0].x - 33); handImg.setAttribute("y", pathPoints[0].y - 50);
+    svg.appendChild(handImg);
+
+    let ptIdx = 1;
+    let speed = Math.max(5, Math.min(25, Math.floor(1500 / pathPoints.length)));
+    let interval = setInterval(() => {
+      if(ptIdx >= pathPoints.length) {
+        clearInterval(interval);
+        if(handImg && handImg.parentNode) handImg.parentNode.removeChild(handImg);
+        return;
+      }
+      let currPt = pathPoints[ptIdx];
+      let dStr = ` L ${currPt.x} ${currPt.y}`;
+      paths.forEach(p => p.setAttribute("d", p.getAttribute("d") + dStr));
+      handImg.setAttribute("x", currPt.x - 33); handImg.setAttribute("y", currPt.y - 50);
+      ptIdx++;
+    }, speed);
+    revLineTimers.push(interval);
+  }
+
+  function setupWordModule() {
+    if(wordData.length === 0) {
+      alert("വാക്കുകൾ ലഭ്യമല്ല! അടുത്ത ഘട്ടത്തിലേക്ക് സ്കിപ്പ് ചെയ്യുന്നു.");
+      finishModule('word');
+      return;
+    }
+    wordModeKey = 'word';
+    wordActiveList = [...wordData];
+    currentWordIdx = 0;
+    loadWordChallengeLevel();
+  }
+
+  function splitArabicWord(w) { return w.match(/[؀-ۿ][ً-ٟ]*/g) || []; }
+
+  function loadWordChallengeLevel() {
+    document.getElementById('wordLevelProgress').innerText = `വാക്ക്: ${currentWordIdx + 1} / ${wordActiveList.length}`;
+    document.getElementById('wordLivePenalty').innerText = userStats.penaltyPoints;
+
+    let obj = wordActiveList[currentWordIdx];
+    document.getElementById('malWordDisplay').innerText = obj.mal || '🔊 ശബ്ദം കേട്ട് അക്ഷരങ്ങൾ ശരിയായ ക്രമത്തിൽ അമർത്തുക';
+    document.getElementById('arabicOutput').innerText = "";
+    currentTypedLetters = [];
+    targetLettersSequence = splitArabicWord(obj.arbiText || obj.arbi || "");
+
+    playCurrentWordAudio();
+
+    let pool = document.getElementById('lettersPool');
+    pool.innerHTML = "";
+    targetLettersSequence.slice().sort(() => Math.random() - 0.5).forEach(l => {
+      let b = document.createElement('div');
+      b.className = 'letter-block'; b.innerText = l;
+      b.onclick = () => {
+        if(l === targetLettersSequence[currentTypedLetters.length]) {
+          currentTypedLetters.push(l);
+          document.getElementById('arabicOutput').innerText = currentTypedLetters.join("");
+          b.classList.add('disabled');
+          if(currentTypedLetters.length === targetLettersSequence.length) {
+            setTimeout(() => {
+              if(obj.writingPaths && Array.isArray(obj.writingPaths) && obj.writingPaths.length > 0) {
+                startHandwritingAnimation(obj.writingPaths);
+              } else {
+                closeHwModalAndContinue();
+              }
+            }, 300);
+          }
+        } else {
+          addPenalty(10);
+          document.getElementById('wordLivePenalty').innerText = userStats.penaltyPoints;
+          b.classList.add('wrong');
+          setTimeout(() => alert("തെറ്റായിപ്പോയി! (+10 പെനാൽറ്റി പോയിന്റ് നൽകി)"), 150);
+        }
+      };
+      pool.appendChild(b);
+    });
+  }
+
+  function playCurrentWordAudio() {
+    let obj = wordActiveList[currentWordIdx];
+    if(obj && obj.audio) {
+      globalAudio.src = obj.audio.startsWith('data/') ? obj.audio : 'data/' + obj.audio;
+      globalAudio.play().catch(e => console.log(e));
+    }
+  }
+
+    function moveHandToSvgPoint(svgX, svgY, svgElem, containerElem, handElem) {
+    let pt = svgElem.createSVGPoint();
+    pt.x = svgX; pt.y = svgY;
+    
+    let globalMatrix = svgElem.getScreenCTM();
+    if (!globalMatrix) return;
+    
+    let screenPt = pt.matrixTransform(globalMatrix);
+    let containerRect = containerElem.getBoundingClientRect();
+
+    let localX = screenPt.x - containerRect.left;
+    let localY = screenPt.y - containerRect.top;
+
+    handElem.style.left = localX + 'px';
+    handElem.style.top = localY + 'px';
+  }
+
+  function startHandwritingAnimation(allPaths) {
+    let board = document.getElementById('hwShowBoard');
+    let hand = document.getElementById('movingHand');
+    let container = document.getElementById('canvasArea');
+    
+    board.innerHTML = ""; 
+    hand.style.display = "block";
+    document.getElementById('hwModal').style.display = 'flex';
+
+    hwIntervalsMemory.forEach(clearInterval); 
+    hwIntervalsMemory = [];
+
+    let minX = 1000, minY = 1000, maxX = 0, maxY = 0;
+    let hasPoints = false;
+    allPaths.forEach(path => {
+        path.forEach(pt => {
+            if(pt.x < minX) minX = pt.x;
+            if(pt.y < minY) minY = pt.y;
+            if(pt.x > maxX) maxX = pt.x;
+            if(pt.y > maxY) maxY = pt.y;
+            hasPoints = true;
+        });
+    });
+
+    if (hasPoints) {
+        let padding = 80;
+        let width = (maxX - minX) + (padding * 2);
+        let height = (maxY - minY) + (padding * 2);
+        board.setAttribute("viewBox", `${minX - padding} ${minY - padding} ${width} ${height}`);
+    } else {
+        board.setAttribute("viewBox", "0 0 1000 1000");
+    }
+
+    let currentPathIndex = 0;
+    let globalDelay = 150;
+
+    function animateSingleStroke(pathPoints) {
+        if(!pathPoints || pathPoints.length === 0) return;
+        
+        let g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        let pathsList = [];
+        
+        for(let i = 0; i < 12; i++) {
+            let p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            p.setAttribute("transform", `translate(${(i - 6) * 0.1}, ${-(i - 6) * 0.6})`);
+            p.setAttribute("stroke", "#e74c3c"); 
+            p.setAttribute("stroke-width", "3");
+            p.setAttribute("fill", "none"); 
+            p.setAttribute("stroke-linecap", "round");
+            p.setAttribute("stroke-linejoin", "round");
+            p.setAttribute("d", `M ${pathPoints[0].x} ${pathPoints[0].y}`);
+            g.appendChild(p); 
+            pathsList.push(p);
+        }
+        board.appendChild(g);
+
+        let ptIdx = 1;
+        let speed = Math.max(15, Math.min(50, Math.floor(2500 / pathPoints.length)));
+        
+        let strokeTimer = setTimeout(() => {
+            moveHandToSvgPoint(pathPoints[0].x, pathPoints[0].y, board, container, hand);
+            
+            let interval = setInterval(() => {
+                if(ptIdx >= pathPoints.length) {
+                    clearInterval(interval);
+                    currentPathIndex++;
+                    if(currentPathIndex < allPaths.length) {
+                        animateSingleStroke(allPaths[currentPathIndex]);
+                    } else {
+                        setTimeout(() => { hand.style.display = "none"; }, 400);
+                    }
+                    return;
+                }
+                
+                let currPt = pathPoints[ptIdx];
+                let dString = ` L ${currPt.x} ${currPt.y}`;
+                pathsList.forEach(p => p.setAttribute("d", p.getAttribute("d") + dString));
+                
+                moveHandToSvgPoint(currPt.x, currPt.y, board, container, hand);
+                ptIdx++;
+            }, speed);
+            
+            hwIntervalsMemory.push(interval);
+        }, globalDelay);
+    }
+
+    setTimeout(() => {
+        if (allPaths && allPaths.length > 0) {
+            animateSingleStroke(allPaths[0]);
+        }
+    }, 200);
+  }
+
+
+  function closeHwModalAndContinue() {
+    document.getElementById('hwModal').style.display = 'none';
+    currentWordIdx++;
+    if(currentWordIdx < wordActiveList.length) {
+      loadWordChallengeLevel();
+    } else {
+      alert("🎉 വേർഡ് ചലഞ്ച് പൂർത്തിയായി!");
+      finishModule(wordModeKey);
+    }
+  }
+
+    function setupReadingModule() {
+    let sel = document.getElementById('readingLessonSelect');
+    sel.innerHTML = "";
+    readingLessons.forEach((l, idx) => {
+      let opt = document.createElement('option');
+      opt.value = idx; opt.innerText = l.title;
+      sel.appendChild(opt);
+    });
+    onReadingLessonChanged();
+    }
+  
+  function onReadingLessonChanged() {
+    let idx = document.getElementById('readingLessonSelect').value;
+    if(idx !== "" && readingLessons[idx]) {
+      currentTargetReadingText = readingLessons[idx].text;
+    }
+  }
+
+    function onReadingLessonChanged() {
+    let idx = document.getElementById('readingLessonSelect').value;
+    if(idx !== "" && readingLessons[idx]) {
+      currentTargetReadingText = readingLessons[idx].text;
+    }
+  }
+
+  // വാട്സാപ്പിൽ നിന്ന് പേസ്റ്റ് ചെയ്ത ടെക്സ്റ്റ് വിലയിരുത്താൻ
+  function calculateWhatsappReadingResult() {
+    let pastedText = document.getElementById('whatsappTextInput').value;
+    if(!pastedText.trim()) {
+      alert("ദയവായി വാട്സാപ്പിൽ നിന്ന് ലഭിച്ച ടെക്സ്റ്റ് ഇവിടെ പേസ്റ്റ് ചെയ്യുക!");
+      return;
+    }
+
+    let cleanT = str => str.replace(/[.,\/#$%\^&\*;:{}=\-_`~()?"'']/g, "").trim().toLowerCase();
+    let targetWords = cleanT(currentTargetReadingText).split(/\s+/);
+    let spokenWords = cleanT(pastedText).split(/\s+/);
+
+    if(targetWords.length === 0) return;
+
+    let match = 0;
+    targetWords.forEach(w => { if(spokenWords.includes(w)) match++; });
+    let acc = Math.round((match / targetWords.length) * 100);
+    if(acc > 100) acc = 100;
+
+    userStats.readingAccuracy = acc;
+    document.getElementById('readingAccuracyVal').innerText = acc + "%";
+    document.getElementById('readingResultBox').style.display = "block";
+  }
+
+
+  function setupPointsModule() {
+    currentPointIdx = 0;
+    showPointSlide(0);
+  }
+
+  function showPointSlide(idx) {
+    currentPointIdx = idx;
+    let item = pointsData[idx];
+    document.getElementById('pointSlideText').innerText = item.text;
+    document.getElementById('pointSlideCounter').innerText = `Slide ${idx + 1} / ${pointsData.length}`;
+    document.getElementById('pointProgressBar').style.width = `${((idx + 1) / pointsData.length) * 100}%`;
+
+    let btn = document.getElementById('pointNextBtn');
+    btn.disabled = true;
+
+    if(item.audio) {
+      globalAudio.src = item.audio;
+      globalAudio.play().catch(() => { btn.disabled = false; });
+      globalAudio.onended = () => { btn.disabled = false; };
+    } else {
+      btn.disabled = false;
+    }
+  }
+
+  function nextPointSlide() {
+    if(currentPointIdx < pointsData.length - 1) {
+      showPointSlide(currentPointIdx + 1);
+    } else {
+      alert("🎉 എല്ലാ പോയിന്റുകളും പഠിച്ചു കഴിഞ്ഞു!");
+      finishModule('points');
+    }
+  }
+
+  function setupQuizModule(mode) {
+    quizMode = mode;
+    let questions = (quizData.questions || []).filter(q => !q.hidden && !q.isHidden);
+    if(questions.length === 0) {
+      alert("ചോദ്യങ്ങൾ ലഭ്യമല്ല! അടുത്തതിലേക്ക് സ്കിപ്പ് ചെയ്യുന്നു.");
+      finishModule(mode === 'practice' ? 'qprac' : 'qchal');
+      return;
+    }
+
+    activeQuizQuestions = [...questions].sort(() => Math.random() - 0.5);
+    document.getElementById('quizModuleHeading').innerText = mode === 'practice' ? '📝 ക്വിസ്സ് പ്രാക്ടീസ്' : '🏆 ഫൈനൽ ക്വിസ്സ് ചലഞ്ച്';
+    
+    let info = quizData.quizInfo || {};
+    document.getElementById('qInfoClass').innerHTML = `<b>ക്ലാസ്:</b> ${info.class || '-'}`;
+    document.getElementById('qInfoSubject').innerHTML = `<b>വിഷയം:</b> ${info.subject || '-'}`;
+    document.getElementById('qInfoChapter').innerHTML = `<b>ചാപ്റ്റർ:</b> ${info.chapter || '-'}`;
+    document.getElementById('qInfoLesson').innerHTML = `<b>പാഠം:</b> ${info.lessonName || '-'}`;
+
+    showNextQuizQuestion();
+  }
+
+  function showNextQuizQuestion() {
+    if(activeQuizQuestions.length === 0) {
+      alert(quizMode === 'practice' ? "🎉 പ്രാക്ടീസ് പൂർത്തിയായി!" : "🎉 ക്വിസ്സ് ചലഞ്ച് വിജയിച്ചു!");
+      finishModule(quizMode === 'practice' ? 'qprac' : 'qchal');
+      return;
+    }
+
+    currentQuizQuestion = activeQuizQuestions.shift();
+    quizOptionClicked = false;
+    document.getElementById('quizNextBtn').classList.add('hidden');
+    document.getElementById('quizProgressDisplay').innerText = `ചോദ്യം: (ബാക്കി: ${activeQuizQuestions.length + 1})`;
+    document.getElementById('quizPenaltyDisplay').innerText = `പെനാൽറ്റി: +${userStats.penaltyPoints}`;
+
+    document.getElementById('question-box').innerText = currentQuizQuestion.qText;
+    playQuizAudio('q', currentQuizQuestion.qSrc, () => {
+      renderQuizOptions();
+    });
+  }
+
+  function renderQuizOptions() {
+    const container = document.getElementById('quizOptionsContainer');
+    container.innerHTML = "";
+    let opts = [
+      { text: currentQuizQuestion.correctText, type: 'correct', src: currentQuizQuestion.correctSrc },
+      { text: currentQuizQuestion.wrong1Text, type: 'wrong1', src: currentQuizQuestion.wrong1Src },
+      { text: currentQuizQuestion.wrong2Text, type: 'wrong2', src: currentQuizQuestion.wrong2Src }
+    ].sort(() => Math.random() - 0.5);
+
+    opts.forEach((opt, i) => {
+      let wrap = document.createElement('div'); wrap.className = 'option-wrapper show';
+      let btn = document.createElement('button'); btn.className = 'btn-quiz-opt';
+      btn.innerHTML = `<span>${i+1}. </span>${opt.text}`;
+      btn.onclick = () => checkQuizAnswer(btn, opt.type);
+
+      let spk = document.createElement('button'); spk.className = 'option-speaker'; spk.innerText = '🔊';
+      spk.onclick = () => playQuizAudio(opt.type, opt.src);
+
+      wrap.appendChild(btn); wrap.appendChild(spk);
+      container.appendChild(wrap);
+    });
+  }
+
+  function playQuizAudio(type, directSrc = null, callback = null) {
+    let src = directSrc;
+    if(!src && currentQuizQuestion) {
+      if(type === 'q') src = currentQuizQuestion.qSrc;
+      else if(type === 'correct') src = currentQuizQuestion.correctSrc;
+    }
+    if(src) {
+      globalAudio.src = src.startsWith('data/') ? src : 'data/' + src;
+      globalAudio.play().catch(() => { if(callback) callback(); });
+      globalAudio.onended = () => { if(callback) callback(); };
+    } else {
+      if(callback) callback();
+    }
+  }
+
+  function checkQuizAnswer(selectedBtn, type) {
+    if(quizOptionClicked) return;
+    quizOptionClicked = true;
+
+    if(type === 'correct') {
+      selectedBtn.classList.add('correct');
+      selectedBtn.innerHTML = `✅ ${selectedBtn.innerHTML}`;
+      document.getElementById('quizNextBtn').classList.remove('hidden');
+    } else {
+      selectedBtn.classList.add('wrong');
+      selectedBtn.innerHTML = `❌ ${selectedBtn.innerHTML}`;
+      addPenalty(10);
+      document.getElementById('quizPenaltyDisplay').innerText = `പെനാൽറ്റി: +${userStats.penaltyPoints}`;
+
+      if(quizMode === 'practice') {
+        activeQuizQuestions.push(currentQuizQuestion);
+        document.getElementById('quizNextBtn').classList.remove('hidden');
+      } else {
+        setTimeout(() => {
+          alert("ഉത്തരം തെറ്റാണ്! (+10 പെനാൽറ്റി പോയിന്റ് ലഭിച്ചു). ആദ്യ ചോദ്യം മുതൽ വീണ്ടും തുടങ്ങുന്നു.");
+          setupQuizModule('challenge');
+        }, 400);
+      }
+    }
+  }
+
+  function nextQuizQuestion() {
+    showNextQuizQuestion();
+  }
+
+  function setupMasterCertModule() {
+    document.getElementById('mCertStudentName').innerText = currentStudent;
+    document.getElementById('mCertMadrasaName').innerText = currentMadrasa;
+    document.getElementById('mCertTotalPenalty').innerText = `${userStats.penaltyPoints} പോയിന്റ്`;
+    document.getElementById('mCertReadingAccuracy').innerText = `${userStats.readingAccuracy}%`;
+
+    let d = new Date();
+    document.getElementById('mCertDate').innerText = `${d.toLocaleDateString('en-GB')} | ${d.toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'})}`;
+  }
+
+  function downloadMasterCertificate() {
+    const canvas = document.getElementById('masterCertCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let grad = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 50, canvas.width/2, canvas.height/2, canvas.width/1.2);
+    grad.addColorStop(0, '#002b52'); grad.addColorStop(1, '#000814');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = "#ffd700"; ctx.lineWidth = 8; ctx.strokeRect(15, 15, canvas.width - 30, canvas.height - 30);
+    ctx.strokeStyle = "rgba(255, 215, 0, 0.4)"; ctx.lineWidth = 2; ctx.strokeRect(27, 27, canvas.width - 54, canvas.height - 54);
+
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#ffd700"; ctx.font = "bold 34px sans-serif";
+    ctx.fillText("🎓 ഡിജിറ്റൽ സൗണ്ട് ബുക്ക് 🎓", canvas.width / 2, 75);
+
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 24px sans-serif";
+    ctx.fillText("മാസ്റ്റർ വിജയാ സർട്ടിഫിക്കറ്റ്", canvas.width / 2, 130);
+
+    ctx.fillStyle = "#ffd700"; ctx.font = "bold 32px sans-serif";
+    ctx.fillText(currentStudent, canvas.width / 2, 215);
+
+    ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.font = "16px sans-serif";
+    ctx.fillText(`മദ്രസ: ${currentMadrasa}`, canvas.width / 2, 255);
+
+    ctx.fillStyle = "rgba(255, 215, 0, 0.05)"; ctx.fillRect(80, 290, canvas.width - 160, 160);
+    ctx.strokeStyle = "rgba(255, 215, 0, 0.2)"; ctx.strokeRect(80, 290, canvas.width - 160, 160);
+
+    ctx.textAlign = "left"; ctx.fillStyle = "#ffd700"; ctx.font = "bold 16px sans-serif";
+    let startX = 110, startY = 330, spacing = 35;
+    ctx.fillText(`❌ ആകെ പെനാൽറ്റി പോയിന്റ്: ${userStats.penaltyPoints}`, startX, startY);
+    ctx.fillText(`🎤 വായനാ കൃത്യത (Accuracy): ${userStats.readingAccuracy}%`, startX, startY + spacing);
+    ctx.fillText(`✨ സ്റ്റാറ്റസ്: വിജയിച്ചു (All Completed)`, startX, startY + (spacing * 2));
+
+    ctx.textAlign = "center"; ctx.fillStyle = "#ffffff"; ctx.font = "bold 16px sans-serif";
+    ctx.fillText("✨ മികച്ച രീതിയിൽ പഠനം പൂർത്തിയാക്കിയതിന് അഭിനന്ദനങ്ങൾ! ✨", canvas.width / 2, 490);
+
+    const image = canvas.toDataURL("image/png");
+    const link = document.createElement('a');
+    link.download = `Master_Certificate_${currentStudent}.png`;
+    link.href = image; link.click();
+  }
+
+/* =====================================================================
+   ക്ലാസ്സ് → വിഷയം → റൗണ്ട് ചാപ്റ്റർ (curriculum_data.json). ഫയൽ ഇല്ലെങ്കിൽ പഴയ രീതി തന്നെ.
+   ===================================================================== */
+let curriculum = null;       // null = പഴയ ഒറ്റ-പാഠ രീതി
+let myClass = null, myRec = null, currentChapterId = null;
+
+async function fetchJsonOrEmpty(path, t) {
+  try { let r = await fetch(`${path}?t=${t}`); return r.ok ? await r.json() : {}; } catch(e) { return {}; }
+}
+async function loadModuleData(base, t) {
+  let names = ['data_book.json','quiz_data.json','data_reading.json','data_points.json','data.json','work_pdf.json'];
+  let [r2, r3, r4, r5, r6, r7] = await Promise.all(names.map(n => fetchJsonOrEmpty(base + n, t)));
+  workPdfUrl = (r7 && r7.pdf) ? r7.pdf : "";
+  bookData = r2; quizData = r3;
+  readingLessons = (r4.lessons || []).filter(l => !l.hidden);
+  pointsData = (r5.points || []).filter(p => !p.hidden);
+  wordData = (r6.words || []).filter(w => !w.hidden && !w.isHidden);
+}
+async function fetchBackendData() {
+  let t = Date.now();
+  try {
+    let [r1, cj] = await Promise.all([fetchJsonOrEmpty('data/master_list.json', t), fetchJsonOrEmpty('data/curriculum_data.json', t)]);
+    masterList = r1;
+    if(cj && Array.isArray(cj.classes) && cj.classes.length) { curriculum = cj; curriculum.students = cj.students || {}; }
+    else { curriculum = null; await loadModuleData('data/', t); }
+    populateLoginDropdowns();
+  } catch(e) {
+    console.error("Backend fetch error:", e);
+  } finally {
+    document.getElementById('loadingLayer').style.display = 'none';
+  }
+}
+
+function defaultStats() {
+  return { penaltyPoints: 0, readingAccuracy: 100, progress: { video: false, revision: false, bookword: false, word: false, reading: false, points: false, qprac: false, qchal: false } };
+}
+function readSavedStats(key) { try { let s = localStorage.getItem(key); return s ? JSON.parse(s) : null; } catch(e) { return null; } }
+function statsKeyFor(chId) {
+  if(!curriculum) return `stats_${currentStudent}_${currentMadrasa}`;
+  return chId ? `stats_${currentStudent}_${currentMadrasa}_${chId}` : null;
+}
+function savedStatsFor(chId) {
+  let s = readSavedStats(statsKeyFor(chId));
+  if(!s && curriculum && chId === 'ch_1') s = readSavedStats(`stats_${currentStudent}_${currentMadrasa}`);
+  return s;
+}
+function loadStatsForCurrent() {
+  userStats = defaultStats();
+  let saved = savedStatsFor(currentChapterId);
+  if(saved) { userStats = Object.assign(defaultStats(), saved); userStats.progress = Object.assign(defaultStats().progress, saved.progress || {}); }
+}
+function updateHeaderScore() {
+  document.getElementById('headerScoreBadge').innerText = `പെനാൽറ്റി പോയിന്റ്: ${userStats.penaltyPoints}`;
+  let key = statsKeyFor(currentChapterId);
+  if(key) localStorage.setItem(key, JSON.stringify(userStats));
+}
+
+function submitLogin() {
+  currentMadrasa = document.getElementById('madrasaSelect').value;
+  currentStudent = document.getElementById('studentSelect').value;
+  if(!currentMadrasa || !currentStudent || currentMadrasa === "ഡാറ്റ ലഭ്യമല്ല") {
+    return alert("ദയവായി മദ്രസയും കുട്ടിയുടെ പേരും തിരഞ്ഞെടുക്കുക!");
+  }
+  let badge = `👤 ${currentStudent} (${currentMadrasa})`;
+  document.getElementById('headerStudentBadge').innerText = badge;
+  document.getElementById('chapterStudentBadge').innerText = badge;
+  if(curriculum) {
+    myRec = (curriculum.students[currentMadrasa] || {})[currentStudent] || null;
+    myClass = curriculum.classes.find(c => myRec && c.id === myRec.classId) || null;
+    if(!myClass) { myClass = curriculum.classes[0]; myRec = null; }   // ക്ലാസ്സ് നൽകാത്ത കുട്ടി: എല്ലാം തുറന്നിരിക്കും
+    currentChapterId = null;
+    showChapterList();
+    return;
+  }
+  loadStatsForCurrent();
+  updateHeaderScore();
+  updateDashboardMenuLocks();
+  showView('viewDashboard');
+}
+
+function chapterStatus(id) {
+  if(!myRec) return 'unlocked';
+  if(myRec.status && myRec.status[id]) return myRec.status[id];
+  return (myClass.timetable || [])[0] === id ? 'unlocked' : 'locked';
+}
+
+function showChapterList() {
+  globalAudio.pause();
+  currentChapterId = null;
+  document.getElementById('chapterClassTitle').innerText = `🎓 ${myClass.name}`;
+  let box = document.getElementById('chapterMenuList'); box.innerHTML = '';
+  let tt = myClass.timetable || [];
+  let any = false;
+  (myClass.subjects || []).forEach(sub => {
+    let chs = (sub.chapters || []).filter(c => !c.hidden);
+    if(chs.length === 0) return;
+    any = true;
+    chs.sort((a, b) => tt.indexOf(a.id) - tt.indexOf(b.id));
+    let h = document.createElement('h3'); h.style.cssText = 'margin:16px 0 8px 0; font-size:17px; color:#2c3e50; text-align:left;';
+    h.textContent = '📘 ' + sub.name; box.appendChild(h);
+    let row = document.createElement('div'); row.className = 'chap-row';
+    chs.forEach(ch => {
+      let st = chapterStatus(ch.id);
+      let saved = savedStatsFor(ch.id);
+      let done = saved && saved.progress ? Object.values(saved.progress).filter(Boolean).length : 0;
+      let wrap = document.createElement('div'); wrap.className = 'chap-wrap';
+      let b = document.createElement('button'); b.className = 'chap-round chap-' + st;
+      let icon = st === 'unlocked' ? (tt.indexOf(ch.id) + 1) : (st === 'pending' ? '⏳' : '🔒');
+      b.innerHTML = `<b>${icon}</b>` + (st === 'unlocked' && done ? `<small>${done}/8 ✅</small>` : '');
+      if(st === 'unlocked') b.onclick = () => openChapter(ch.id); else b.disabled = true;
+      let lab = document.createElement('div'); lab.className = 'chap-label'; lab.textContent = ch.name;
+      wrap.append(b, lab); row.appendChild(wrap);
+    });
+    box.appendChild(row);
+  });
+  if(!any) box.innerHTML = '<p style="color:#7f8c8d;">ഈ ക്ലാസ്സിൽ ചാപ്റ്ററുകൾ ലഭ്യമല്ല.</p>';
+  showView('viewChapters');
+}
+
+async function openChapter(id) {
+  let ch = null, sub = null;
+  (myClass.subjects || []).forEach(s => (s.chapters || []).forEach(c => { if(c.id === id) { ch = c; sub = s; } }));
+  if(!ch) return;
+  document.getElementById('loadingLayer').style.display = 'flex';
+  try { await loadModuleData(`data/chapters/${id}/`, Date.now()); }
+  finally { document.getElementById('loadingLayer').style.display = 'none'; }
+  let base = { class: myClass.name, subject: sub.name, chapter: ch.name };
+  bookData.globalInfo = Object.assign({}, base, bookData.globalInfo || {});
+  quizData.quizInfo = Object.assign({}, base, quizData.quizInfo || {});
+  currentChapterId = id;
+  loadStatsForCurrent();
+  document.getElementById('dashChapterTitle').innerText = `📖 ${sub.name} › ${ch.name}`;
+  document.getElementById('dashChapterTitle').style.display = 'block';
+  document.getElementById('btnBackToChapters').style.display = 'block';
+  updateHeaderScore();
+  updateDashboardMenuLocks();
+  showView('viewDashboard');
+}
+</script>
+</body>
+  </html>

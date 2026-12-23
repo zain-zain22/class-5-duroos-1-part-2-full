@@ -1,0 +1,55 @@
+{
+  "version": 1796614036228,
+  "classes": [
+    {
+      "id": "cls_1",
+      "name": "Class 1",
+      "subjects": [],
+      "timetable": []
+    },
+    {
+      "id": "cls_mxcok69n3c6",
+      "name": "class 2",
+      "subjects": [
+        {
+          "id": "sub_mxcokpv6udj",
+          "name": "duroos",
+          "chapters": [
+            {
+              "id": "ch_mxcol08gakf",
+              "name": "chapter 1",
+              "hidden": false
+            },
+            {
+              "id": "ch_mxcpl8yq3b8",
+              "name": "Chapter 2",
+              "hidden": false
+            }
+          ]
+        }
+      ],
+      "timetable": [
+        "ch_mxcol08gakf",
+        "ch_mxcpl8yq3b8"
+      ]
+    }
+  ],
+  "students": {
+    "ilfathul islam": {
+      "zain": {
+        "classId": "cls_mxcok69n3c6",
+        "status": {
+          "ch_mxcol08gakf": "locked"
+        }
+      }
+    },
+    "nooor": {
+      "sdfg": {
+        "classId": "cls_mxcok69n3c6",
+        "status": {
+          "ch_mxcol08gakf": "unlocked"
+        }
+      }
+    }
+  }
+}

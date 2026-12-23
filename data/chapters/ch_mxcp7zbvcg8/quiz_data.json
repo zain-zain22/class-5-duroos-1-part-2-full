@@ -1,0 +1,25 @@
+{
+  "version": 1796613437632,
+  "quizInfo": {
+    "class": "class 2",
+    "subject": "duroos",
+    "part": "",
+    "chapter": "Chapter 2",
+    "lessonName": "niskaram",
+    "youtubeLink": "",
+    "lessonVideos": []
+  },
+  "questions": [
+    {
+      "qText": "asdfghjk",
+      "correctText": "asdfghjk",
+      "wrong1Text": "sdfghj",
+      "wrong2Text": "tyuyty",
+      "qSrc": "",
+      "correctSrc": "",
+      "wrong1Src": "",
+      "wrong2Src": "",
+      "hidden": false
+    }
+  ]
+}

@@ -1,0 +1,2219 @@
+<!DOCTYPE html> 
+<html lang="ml"> 
+<head> 
+<meta charset="UTF-8"> 
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+<title>സൗണ്ട് ബുക്ക് - ഓൾ-ഇൻ-വൺ മാസ്റ്റർ പാനൽ</title> 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style> 
+* { box-sizing: border-box; } 
+body { font-family: 'Segoe UI', sans-serif; padding: 10px; background: #eef2f3; text-align: center; margin: 0; } 
+.admin-box { background: white; max-width: 500px; margin: 10px auto; padding: 15px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-align: left; } 
+h2, h4 { text-align: center; color: #2c3e50; margin-top: 5px; } 
+.section { background: #f9f9f9; padding: 12px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #ddd; } 
+input[type="text"], select, input[type="file"], input[type="number"], input[type="password"], textarea { width: 100%; padding: 10px; margin: 5px 0 10px 0; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; } 
+textarea { resize: vertical; min-height: 80px; }
+.arabic-input { direction: rtl; font-size: 20px; font-family: 'Traditional Arabic', 'Amiri', 'Courier New', sans-serif; text-align: right; border: 2px solid #2ecc71 !important; } 
+.image-container { position: relative; display: inline-block; border: 2px solid #34495e; width: 100%; background: #000; margin-top: 5px; user-select: none; -webkit-user-select: none; } 
+.image-container img { display: block; width: 100%; height: auto; } 
+#pageDrawBoard { position: absolute; top: 0; left: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; z-index: 5; } 
+button { color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; margin: 5px 0; font-weight: bold; width: 100%; font-size: 14px; } 
+.btn-blue { background: #3498db; width: 100%; padding: 12px; } 
+.btn-green { background: #2ecc71; width: 100%; padding: 12px; } 
+.btn-orange { background: #e67e22; width: 100%; padding: 12px; } 
+.btn-record { background: #e74c3c; width: 100%; padding: 10px; margin-top: 5px; } 
+.btn-stop { background: #2c3e50; display: none; width: 100%; padding: 10px; margin-top: 5px; } 
+.btn-danger { background: #e74c3c; padding: 5px 10px; font-size: 12px; width: auto; display: inline-block; margin-left: 5px; } 
+.btn-action { background: #f39c12; padding: 5px 10px; font-size: 12px; width: auto; display: inline-block; margin-left: 5px; } 
+.btn-purple { background: #9b59b6; width: 100%; padding: 12px; margin: 5px 0; font-size: 14px; } 
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10000; justify-content: center; align-items: center; padding: 15px; } 
+.modal-content { background: white; padding: 15px; border-radius: 8px; width: 100%; max-width: 450px; text-align: center; position: relative; } 
+.modal-close { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: #333; font-weight: bold; } 
+.quiz-canvas-container { border: 2px solid #9b59b6; background: #fff; width: 100%; margin: 10px 0; position: relative; height: 280px; box-shadow: inset 0 0 10px rgba(0,0,0,0.1); } 
+#quizDrawBoard { width: 100%; height: 100%; touch-action: none; cursor: crosshair; } 
+.status-text { font-size: 12px; font-weight: bold; color: #e74c3c; margin: 2px 0; text-align: center; } 
+.audio-row { background: #fff; border: 1px solid #e0e0e0; padding: 10px; border-radius: 5px; margin-bottom: 10px; } 
+.audio-title { font-weight: bold; color: #34495e; font-size: 13px; } 
+audio { margin-top: 5px; display: none; width: 100%; } 
+.loading-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); color: white; justify-content: center; align-items: center; font-size: 20px; font-weight: bold; z-index: 9999; } 
+.page-badge { background: #34495e; color: white; padding: 5px 10px; border-radius: 4px; font-size: 12px; float: right; } 
+.manage-item { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 8px; border-bottom: 1px solid #eee; font-size: 14px; color: #333; } 
+.hidden-page { opacity: 0.5; background: #f1f2f6; }
+.menu-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+.menu-btn { width:auto; padding:9px 14px; margin:0; font-size:14px; background:#ecf0f1; color:#2c3e50; border:2px solid #dfe6e9; border-radius:10px; cursor:pointer; }
+.menu-btn.active { background:#e67e22; color:#fff; border-color:#d35400; }
+.menu-btn.subj.active { background:#3498db; border-color:#2980b9; }
+.menu-btn.tool { background:#fff; border:1px dashed #95a5a6; padding:7px 10px; font-size:13px; }
+.round-chap { width:78px; height:78px; border-radius:50%; margin:0; padding:4px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#ecf0f1; color:#2c3e50; border:3px solid #dfe6e9; cursor:pointer; line-height:1.15; }
+.round-chap b { font-size:20px; }
+.round-chap span { font-size:10px; max-width:66px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.round-chap.active { background:#9b59b6; color:#fff; border-color:#6c3483; box-shadow:0 0 0 3px rgba(155,89,182,.25); }
+.round-chap.hid { opacity:.45; }
+.round-chap.add { background:#fff; border:3px dashed #2ecc71; color:#27ae60; font-size:30px; }
+.std-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between; background:#fff; padding:8px; border-bottom:1px solid #eee; font-size:14px; }
+.std-row select { width:auto; margin:0; padding:5px; font-size:13px; }
+.st-unlocked { background:#eafaf1; } .st-pending { background:#fef9e7; } .st-locked { background:#fdedec; }
+ 
+.grid-2 { display: flex; gap: 10px; }
+.grid-2 div { flex: 1; }
+
+.tab-container { max-width: 500px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.tab-btn { background: #7f8c8d; color: white; padding: 10px 1px; font-size: 10px; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; text-align: center; }
+.tab-active { background: #2c3e50 !important; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.3); }
+
+.word-card-live { border-left: 4px solid #2ecc71; background: #fff; padding: 10px; border-radius: 6px; margin-bottom: 10px; border: 1px solid #ddd; }
+.audio-controls-live { display: flex; align-items: center; gap: 8px; background: #f1f5f9; padding: 6px; border-radius: 4px; margin-top: 5px; flex-wrap: wrap; }
+.mic-btn-live { background-color: #e74c3c; color: white; width: 34px; height: 34px; border-radius: 50%; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.mic-btn-live.recording { background-color: #2ecc71; animation: pulseLive 1s infinite; }
+.live-btn-action { width: auto; padding: 4px 8px; font-size: 12px; display: none; }
+@keyframes pulseLive { 0% { transform: scale(1); } 50% { transform: scale(1.06); } 100% { transform: scale(1); } }
+    /* ഹാൻഡ്‌റൈറ്റിംഗ് പാഡും ഡ്രോയിംഗ് ബോർഡും വ്യക്തമായി കാണാൻ */
+.quiz-canvas-container, .image-container {
+  background: #ffffff !important;
+}
+#quizDrawBoard, #pageDrawBoard {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+#quizDrawBoard path, #pageDrawBoard path {
+  stroke-width: 5px !important;
+  fill: none !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+
+
+</style> 
+</head> 
+<body> 
+
+<div class="loading-overlay" id="loadingOverlay" style="flex-direction: column;"> 
+<span id="loadText">📦 GitHub-ല്‍ നിന്ന് പഴയ ഡാറ്റകള്‍ ശേഖരിക്കുന്നു...</span> 
+</div> 
+
+<div class="admin-box" style="border-top: 4px solid #34495e;"> 
+<h2>🔑 GitHub കോൺഫിഗറേഷൻ</h2> 
+<label>GitHub Personal Access Token:</label> 
+<input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxx" onchange="saveTokenToLocal()"> 
+</div> 
+
+<div class="admin-box" style="border-top: 4px solid #3498db;">
+<h2>① 🏫 മദ്രസ ചേർക്കുക / തിരഞ്ഞെടുക്കുക</h2>
+<p id="syncStatus" style="color:#27ae60; font-weight:bold; text-align:center; margin:0; font-size:13px;">🔄 ഗിറ്റ്ഹബ്ബ് സിങ്ക് ലോഡ് ചെയ്യുന്നു...</p>
+<input type="text" id="madrasaName" placeholder="പുതിയ മദ്രസയുടെ പേര്">
+<button class="btn-blue" onclick="addMadrasaData()">➕ മദ്രസ ചേർക്കുക</button>
+<label>മദ്രസ തിരഞ്ഞെടുക്കുക:</label>
+<select id="madrasaSelect" onchange="onMadrasaChange()"></select>
+<div id="madrasaManageList" style="margin-top:10px; max-height:150px; overflow-y:auto; background:#f9f9f9; padding:5px; border-radius:4px;"></div>
+</div>
+
+<div class="admin-box" style="border-top: 4px solid #2ecc71;">
+<h2>② 👤 കുട്ടികൾ & 🎓 പ്രമോഷൻ</h2>
+<div class="grid-2">
+  <div><label>കുട്ടിയുടെ പേര്:</label><input type="text" id="studentName" placeholder="പേര് എഴുതുക"></div>
+  <div><label>ക്ലാസ്സ്:</label><select id="studentClassSelect"></select></div>
+</div>
+<button class="btn-green" onclick="addStudentData()">➕ കുട്ടിയെ ചേർക്കുക</button>
+<div id="studentManageList" style="margin-top:10px; max-height:260px; overflow-y:auto; background:#f9f9f9; padding:5px; border-radius:4px;"></div>
+</div>
+
+<div class="admin-box" style="border-top: 4px solid #e67e22;">
+<h2>③ 🎓 ക്ലാസ്സുകൾ</h2>
+<div id="classBar" class="menu-bar"></div>
+<h2 style="margin-top:16px;">④ 📘 വിഷയങ്ങൾ <small id="classLabel" style="color:#7f8c8d;"></small></h2>
+<div id="subjectBar" class="menu-bar"></div>
+<h2 style="margin-top:16px;">⑤ ⭕ ചാപ്റ്ററുകൾ <small id="subjectLabel" style="color:#7f8c8d;"></small></h2>
+<div id="chapterBar" class="menu-bar"></div>
+</div>
+
+<div class="admin-box" id="chapterEditorBox" style="border-top: 4px solid #9b59b6; display:none;">
+<h2>⑥ ✏️ <span id="chapterEditorTitle"></span></h2>
+<label>ചാപ്റ്ററിന്റെ പേര്:</label>
+<input type="text" id="globalChapter" placeholder="Chapter 1" oninput="onChapterNameInput()">
+<label>പാഠത്തിന്റെ പേര് (Lesson Name):</label>
+<input type="text" id="globalLessonName" placeholder="വുളൂഅ്">
+<label>യൂട്യൂബ് വീഡിയോ ലിങ്ക്:</label>
+<input type="text" id="globalYoutubeLink" placeholder="https://www.youtube.com/watch?v=xxxxx">
+<label>പാഠം തിരിച്ചുള്ള വീഡിയോ ലിങ്കുകൾ (ഓപ്ഷണൽ):</label>
+<p style="font-size:11px; color:#555; margin:0 0 4px 0;">ഓരോ വരിയിലും: പാഠം നമ്പർ | ലിങ്ക്.</p>
+<textarea id="lessonVideosInput" style="min-height:70px; font-size:13px;" placeholder="1 | https://youtu.be/xxxxxxxxxxx"></textarea>
+<div style="display:flex; gap:6px; margin-top:8px;">
+  <button class="btn-action" style="margin:0;" onclick="toggleChapterHidden()">👁️ Hide / Show ചാപ്റ്റർ</button>
+  <button class="btn-danger" style="margin:0;" onclick="deleteCurrentChapter()">🗑️ ചാപ്റ്റർ ഒഴിവാക്കുക</button>
+</div>
+<p style="font-size:12px; color:#7f8c8d; margin:8px 0 0 0;">താഴെയുള്ള ടാബുകളിൽ ഈ ചാപ്റ്ററിന്റെ പാഠപുസ്തകം, ക്വിസ്സ്, വാക്കുകൾ, റീഡിങ്, പോയിന്റുകൾ എന്നിവ ചേർക്കുക.</p>
+</div>
+
+<div class="admin-box" id="timetableBox" style="border-top: 4px solid #16a085;">
+<h2>⑦ 🗓️ ടൈംടേബിൾ (Study Queue) & ലോക്ക്/അൺലോക്ക്</h2>
+<div id="timetableList"></div>
+<label style="margin-top:10px; display:block;">കുട്ടിയെ തിരഞ്ഞെടുക്കുക (മുകളിലെ മദ്രസ, ഈ ക്ലാസ്സ്):</label>
+<select id="statusStudentSelect" onchange="renderStatusList()"></select>
+<div id="statusList"></div>
+</div>
+
+<div class="tab-container" id="tabContainer">
+    <button class="tab-btn tab-active" id="tabBookBtn" onclick="switchTab('book')">📖 പാഠപുസ്തകം</button>
+    <button class="tab-btn" id="tabQuizBtn" onclick="switchTab('quiz')">📝 ക്വിസ്സ് റൂം</button>
+    <button class="tab-btn" id="tabLiveWordBtn" onclick="switchTab('liveword')">⚙️ വേർഡ് ആപ്പ്</button>
+    <button class="tab-btn" id="tabReadingBtn" onclick="switchTab('reading')">🎤 റീഡിങ്</button>
+    <button class="tab-btn" id="tabPointsBtn" onclick="switchTab('points')">📌 പോയിന്റുകൾ</button>
+</div>
+
+<div id="section-book" class="admin-box" style="border-top: 4px solid #3498db;"> 
+<h2>📖 പാഠപുസ്തകം നിർമ്മിക്കുക <span class="page-badge" id="pageNumberBadge">ആകെ പേജുകൾ: 0</span></h2> 
+<div class="section" style="background: #fff3e0; border-color: #ffe0b2;"> 
+<h4>📚 നിലവിലുള്ള പേജ് ലിസ്റ്റ്:</h4> 
+<div id="existingPagesList" style="max-height: 250px; overflow-y: auto; background: #fff; padding: 5px; border-radius: 4px; border: 1px solid #ffcc80;"></div> 
+</div>
+    <div class="admin-box" style="border-top:4px solid #3498db;">
+
+<h2>📄 കുട്ടികളുടെ വർക്ക് PDF</h2>
+
+<div class="section">
+
+<label>PDF ഫയൽ തിരഞ്ഞെടുക്കുക:</label>
+
+<input type="file" id="workPdfUpload" accept="application/pdf">
+
+<button class="btn-blue" onclick="saveWorkPDF()">
+📤 PDF അപ്‌ലോഡ് ചെയ്യുക
+</button>
+
+<p id="pdfStatus" style="text-align:center;color:#27ae60;"></p>
+
+</div>
+
+</div>
+<div class="section"> 
+<h4>🆕 പുതിയ പേജ് ചേർക്കുക / പേജ് തിരുത്തുക:</h4> 
+<input type="file" id="imageUploader" accept="image/*"> 
+<div id="mappingSection" style="display:none;"> 
+<div style="background: #e8f4fd; padding: 10px; border-radius: 4px; margin-bottom: 10px; border: 1px solid #bce0fd;"> 
+<label style="font-weight: bold; color: #2980b9;">📚 ഈ പേജ് ഏത് പാഠത്തിന്റെ ഭാഗമാണ്? (Lesson Number):</label> 
+<input type="number" id="lessonNum" value="1" min="1"> 
+</div> 
+<div style="font-size: 11px; color: #2c3e50; font-weight: bold; text-align: left; margin-bottom: 3px;">📖 ഒരു വാക്കിനുള്ള വര ചിത്രത്തിൽ വരയ്ക്കുക, പിന്നെ ആ വാക്ക് എഴുതി "ലിങ്ക് ചെയ്യുക" അമർത്തുക (🔵 നീല = ബന്ധിപ്പിക്കാത്തത്, 🟢 പച്ച + നമ്പർ = വാക്കിനോട് ബന്ധിപ്പിച്ചത്):</div> 
+<div class="image-container" id="imageContainer" style="width:100%;"> 
+<img id="bookImg" src="" alt="Book Page"> 
+<svg id="pageDrawBoard" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg> 
+</div> 
+<div style="display: flex; gap: 5px; margin: 3px 0 10px 0; align-items: center; justify-content: space-between;"> 
+<button type="button" style="background:#7f8c8d; padding:4px; font-size:11px; width:auto; margin:0;" onclick="undoLastReadingLine()">
+↩️ അവസാന വര മാറ്റുക
+</button>
+
+<button type="button" style="background:#e74c3c; padding:4px; font-size:11px; width:auto; margin:0;" onclick="clearPendingLines()">
+❌ വാക്കിന് നൽകാത്ത വരകൾ മാറ്റുക
+</button>
+<span id="readingDrawStatus" style="font-size:11px; color:#2980b9; font-weight:bold;"></span> 
+</div> 
+<div id="zoneEditContainer" style="background: #f1f2f6; padding: 8px; border-radius: 4px; margin-bottom: 10px; max-height: 150px; overflow-y: auto; display: none;">
+  <b style="font-size: 12px; color: #2c3e50;">✏️ നിലവിലുള്ള വാക്കുകൾ തിരുത്തുക:</b>
+  <div id="zoneEditList"></div>
+</div>
+<div style="background: #ebfcf2; padding: 10px; border-radius: 4px; margin: 5px 0; border: 1px solid #c3f3d7;"> 
+<label style="font-weight: bold; color: #27ae60; display:block; text-align:left;">✍️ പുതിയ വാക്കിന്റെ അറബിക് ടെക്സ്റ്റ്:</label> 
+<input type="text" id="arabicText" class="arabic-input" placeholder="ڪَتَبَ"> </div> 
+<button type="button" id="btnHandwritingToggle" class="btn-purple" onclick="openQuizModal('book')">✍️ ഈ വാക്കിന് ഹാൻഡ്‌റൈറ്റിംഗ് റെക്കോർഡ് ചെയ്യുക</button> 
+<div id="quizStatusText" style="font-size:12px; color:#9b59b6; font-weight:bold; text-align:center; margin-bottom:10px;"></div> 
+<button type="button" class="btn-record" id="startBtn" onclick="startRecordingBook()">🎤 ഓഡിയോ റെക്കോർഡിംഗ് തുടങ്ങുക</button> 
+<button type="button" class="btn-stop" id="stopBtn" onclick="stopRecordingBook()">🛑 റെക്കോർഡിംഗ് നിർത്തുക</button> 
+<p class="status-text" id="recordStatus"></p> 
+<audio id="audioPlayback" controls></audio> 
+<button type="button" class="btn-blue" onclick="saveWordZone()">💾 ഈ വാക്ക് ലിങ്ക് ചെയ്യുക</button> 
+<h4 id="zoneCount" style="color: #7f8c8d; text-align:center; margin: 5px 0;">(0 വാക്കുകൾ ചേർത്തു)</h4> 
+<button type="button" class="btn-orange" style="margin-top:15px;" id="btnSavePageFinal" onclick="addNextPageToMemory()">➕ ഈ പേജ് സേവ് ചെയ്ത് ലിസ്റ്റിലേക്ക് മാറ്റുക</button> 
+</div> 
+</div> 
+</div>
+
+<div id="section-quiz" class="admin-box" style="border-top: 4px solid #e67e22; display: none;"> 
+<h2>📝 ക്വിസ്സ് മാനേജർ <span class="page-badge" id="quizCountBadge">ആകെ ചോദ്യങ്ങൾ: 0</span> </h2> 
+
+<div class="section" style="background: #fff3e0; border-color: #ffe0b2;"> 
+<h4>📚 നിലവിലുള്ള ചോദ്യങ്ങളുടെ ലിസ്റ്റ്:</h4> 
+<div id="existingQuizList" style="max-height: 180px; overflow-y: auto; background: #fff; padding: 5px; border-radius: 4px; border: 1px solid #ffcc80;"></div> 
+</div> 
+
+<div class="section" style="background: #e8f4fd; border-color: #bce0fd;">
+<h4>📦 ഒറ്റയടിക്ക് ഒരുപാട് ചോദ്യങ്ങൾ ചേർക്കുക (Bulk Import):</h4>
+<p style="font-size:11px; color:#555; margin:0 0 5px 0;">ചോദ്യം | ശരിയുത്തരം | തെറ്റായ ഉത്തരം 1 | തെറ്റായ ഉത്തരം 2 എന്ന രീതിയിൽ താഴെ വരിവരിയായി പേസ്റ്റ് ചെയ്യുക:</p>
+<textarea id="bulkQuizInput" style="min-height: 120px; font-size: 13px;" placeholder="വുളൂഇന്റെ ഫർളുകൾ എത്ര? | 6 | 4 | 5
+വുളൂഅ് ചെയ്യൽ നിർബന്ധമായത് എന്തിന്? | നിസ്കാരത്തിന് | ഉറങ്ങാൻ | ഭക്ഷണം കഴിക്കാൻ"></textarea>
+<button type="button" class="btn-blue" onclick="importBulkQuizzes()">⚡ എല്ലാ ചോദ്യങ്ങളും ലിസ്റ്റിലേക്ക് ചേർക്കുക</button>
+</div>
+
+<div class="section" style="background: #fdfefe; border: 1px solid #ccc;"> 
+<h4 id="quizFormTitle">🆕 പുതിയ ക്വിസ് ചോദ്യം ചേർക്കുക:</h4> 
+<input type="hidden" id="editingQuizIndex" value="">
+
+<div class="audio-row">
+<div class="audio-title">🎙️ 1. ചോദ്യം (Question):</div>
+<input type="text" id="text_q" placeholder="ചോദ്യം ഇവിടെ എഴുതുക...">
+<button type="button" class="btn-record" id="startBtn_q" onclick="startRecordingQuiz('q')">🎤 വോയ്സ് റെക്കോർഡ് ചെയ്യുക</button> 
+<button type="button" class="btn-stop" id="stopBtn_q" onclick="stopRecordingQuiz('q')">🛑 നിർത്തുക</button> 
+<p class="status-text" id="status_q"></p> 
+<audio id="playback_q" controls></audio>
+</div>
+
+<div class="audio-row" style="border-left: 4px solid #2ecc71;">
+<div class="audio-title" style="color: #2ecc71;">✅ 2. ശരിയുത്തരം (Correct Answer):</div>
+<input type="text" id="text_correct" placeholder="ശരിയുത്തരം ഇവിടെ എഴുതുക...">
+<button type="button" class="btn-record" id="startBtn_correct" onclick="startRecordingQuiz('correct')">🎤 വോയ്സ് റെക്കോർഡ് ചെയ്യുക</button> 
+<button type="button" class="btn-stop" id="stopBtn_correct" onclick="stopRecordingQuiz('correct')">🛑 നിർത്തുക</button> 
+<p class="status-text" id="status_correct"></p> 
+<audio id="playback_correct" controls></audio>
+</div>
+
+<div class="audio-row" style="border-left: 4px solid #e74c3c;">
+<div class="audio-title" style="color: #e74c3c;">❌ 3. തെറ്റായ ഉത്തരം 1 (Wrong Answer 1):</div>
+<input type="text" id="text_wrong1" placeholder="തെറ്റായ ഉത്തരം 1 എഴുതുക...">
+<button type="button" class="btn-record" id="startBtn_wrong1" onclick="startRecordingQuiz('wrong1')">🎤 വോയ്സ് റെക്കോർഡ് ചെയ്യുക</button> 
+<button type="button" class="btn-stop" id="stopBtn_wrong1" onclick="stopRecordingQuiz('wrong1')">🛑 നിർത്തുക</button> 
+<p class="status-text" id="status_wrong1"></p> 
+<audio id="playback_wrong1" controls></audio>
+</div>
+
+<div class="audio-row" style="border-left: 4px solid #e74c3c;">
+<div class="audio-title" style="color: #e74c3c;">❌ 4. തെറ്റായ ഉത്തരം 2 (Wrong Answer 2):</div>
+<input type="text" id="text_wrong2" placeholder="തെറ്റായ ഉത്തരം 2 എഴുതുക...">
+<button type="button" class="btn-record" id="startBtn_wrong2" onclick="startRecordingQuiz('wrong2')">🎤 വോയ്സ് റെക്കോർഡ് ചെയ്യുക</button> 
+<button type="button" class="btn-stop" id="stopBtn_wrong2" onclick="stopRecordingQuiz('wrong2')">🛑 നിർത്തുക</button> 
+<p class="status-text" id="status_wrong2"></p> 
+<audio id="playback_wrong2" controls></audio>
+</div>
+<button type="button" class="btn-orange" id="btnSaveQuiz" style="margin-top:10px;" onclick="addQuizToMemory()">➕ ഈ ചോദ്യം ലിസ്റ്റിലേക്ക് മാറ്റുക</button> 
+<button type="button" class="btn-stop" id="btnCancelQuizEdit" style="background:#7f8c8d; margin-top:5px;" onclick="clearQuizForm()">❌ ഒഴിവാക്കുക</button> 
+</div> 
+</div>
+
+
+<div id="section-liveword" class="admin-box" style="border-top: 4px solid #2ecc71; display: none;">
+ <h2>⚙️ വേർഡ് ആപ്പ് ലൈവ് മാനേജർ</h2>
+ <p style="font-size:12px; color:#7f8c8d; text-align:center; margin-bottom:10px;">മലയാളം ടൈപ്പ് ചെയ്യുമ്പോൾ ഓട്ടോമാറ്റിക് ആയി അറബി മലയാളം രൂപം വരും.</p>
+
+ <div class="section" style="background: #ebfcf2; border-color: #c3f3d7;">
+   <h4>📦 ഒരു ഫുൾ പാരഗ്രാഫ് നൽകി വാക്കുകൾ വേർതിരിക്കുക:</h4>
+   <p style="font-size:11px; color:#555; margin:0 0 5px 0;">മലയാളം പാരഗ്രാഫ് മുഴുവനായി താഴെ പേസ്റ്റ് ചെയ്യുക (സിസ്റ്റം സ്വയം ഓരോ വാക്കാക്കി അറബി മലയാളം രൂപം നൽകും):</p>
+   <textarea id="bulkWordInput" style="min-height: 100px; font-size: 13px;" placeholder="വുളൂഅ് ചെയ്ത് നിസ്കാരം നിർവ്വഹിക്കുന്നത് വിശ്വാസിയുടെ കടമയാണ്."></textarea>
+   <button type="button" class="btn-blue" style="background:#2ecc71;" onclick="importBulkWords()">⚡ പാരഗ്രാഫിലെ വാക്കുകൾ ലിസ്റ്റിലേക്ക് ചേർക്കുക</button>
+ </div>
+
+ <div id="liveWordsContainer"></div>
+
+<button type="button" class="btn-purple" style="background:#2ecc71;" onclick="addNewLiveWordRow()">➕ പുതിയ വാക്ക് ഇൻപുട്ട് ചേർക്കുക</button>
+</div>
+
+<div id="section-reading" class="admin-box" style="border-top: 4px solid #9b59b6; display: none;">
+<h2>🎤 റീഡിങ് ടെക്സ്റ്റ് അപ്‌ലോഡർ</h2>
+<p style="font-size:12px; color:#7f8c8d; text-align:center; margin-bottom:10px;">കുട്ടികൾക്ക് വായനാ പരീക്ഷ നടത്താനുള്ള വലിയ പാഠഭാഗങ്ങൾ ഇവിടെ ടൈപ്പ് ചെയ്ത് അപ്‌ലോഡ് ചെയ്യാം.</p>
+
+<div class="section" style="background: #fdf2fa; border-color: #f8d7da;">
+    <h4>⚙️ പുതിയ പാഠം ചേർക്കുക</h4>
+    <label>പാഠത്തിന്റെ പേര് / നമ്പർ (Lesson Title):</label>
+    <input type="text" id="readLessonTitle" placeholder="ഉദാഹരണത്തിന്: പാഠം 1 - വുളൂഅ്">
+    <label>കുട്ടികൾ വായിക്കേണ്ട മുഴുവൻ ഉള്ളടക്കം (Full Text):</label>
+    <textarea id="readLessonFullText" placeholder="കുട്ടികൾ നോക്കി വായിക്കേണ്ട മുഴുവൻ വരികളും ഇവിടെ ടൈപ്പ് ചെയ്യുക..."></textarea>
+    <label>ഭാഷ തിരഞ്ഞെടുക്കുക (STT Engine Lang):</label>
+    <select id="readLangSelect">
+        <option value="ml-IN">Malayalam (മലയാളം)</option>
+        <option value="ar-AE">Arabic (അറബിക്)</option>
+    </select>
+    <button type="button" class="btn-blue" style="background:#9b59b6;" onclick="addReadingLessonToMemory()">➕ ഈ പാഠം വായനാ ലിസ്റ്റിലേക്ക് ചേർക്കുക</button>
+</div>
+
+<div class="section" style="background: #fff;">
+    <h4>📚 നിലവിലുള്ള റീഡിങ് പാഠങ്ങളുടെ ലിസ്റ്റ്:</h4>
+    <div id="existingReadingLessonsList" style="max-height: 150px; overflow-y: auto; font-size:13px;"></div>
+</div>
+</div>
+
+<div id="section-points" class="admin-box" style="border-top: 4px solid #e74c3c; display: none;">
+<h2>📌 പാഠത്തിലെ പ്രധാന പോയിന്റുകൾ <span class="page-badge" id="pointsCountBadge">ആകെ: 0</span></h2>
+<p style="font-size:12px; color:#7f8c8d; text-align:center; margin-bottom:10px;">പാഠത്തിലെ പ്രധാന ഭാഗങ്ങൾ ടൈപ്പ് ചെയ്ത് വോയ്സ് നൽകി ഇവിടെ സൂക്ഷിക്കാം.</p>
+
+<div class="section" style="background: #edf2f7; border-color: #cbd5e0;">
+    <h4>🆕 പുതിയ പോയിന്റ് ചേർക്കുക:</h4>
+    <label>പോയിന്റ് വിവരണം (Point Description):</label>
+    <textarea id="pointDescription" placeholder="പ്രധാനപ്പെട്ട പോയിന്റ് ഇവിടെ എഴുതുക..."></textarea>
+    
+    <div class="audio-row" style="margin-top:10px;">
+        <div class="audio-title">🎙️ വോയ്സ് റെക്കോർഡിംഗ് (Voice Recording):</div>
+        <button type="button" class="btn-record" id="startBtn_point" onclick="startRecordingPoint()">🎤 വോയ്സ് റെക്കോർഡ് ചെയ്യുക</button> 
+        <button type="button" class="btn-stop" id="stopBtn_point" onclick="stopRecordingPoint()">🛑 നിർത്തുക</button> 
+        <p class="status-text" id="status_point"></p> 
+        <audio id="playback_point" controls></audio>
+    </div>
+    <button type="button" class="btn-orange" style="margin-top:10px;" onclick="addPointToMemory()">➕ ഈ പോയിന്റ് ലിസ്റ്റിലേക്ക് ചേർക്കുക</button> 
+</div>
+
+<div class="section" style="background: #fff;">
+    <h4>📚 നിലവിലുള്ള പോയിന്റുകൾ:</h4>
+    <div id="existingPointsList" style="max-height: 200px; overflow-y: auto; font-size:13px;"></div>
+</div>
+</div>
+
+<div class="admin-box" style="border: none; background: transparent; padding: 0;">
+<button class="btn-green" style="font-size:16px; width: 100%; padding: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);" onclick="publishToGitHubDirectly()">🚀 മാറ്റങ്ങൾ ഒന്നായി GitHub-ലേക്ക് അപ്ഡേറ്റ് ചെയ്യുക</button> 
+<h4 id="totalStatusText" style="color: #27ae60; text-align:center; margin-top:5px;">(എല്ലാം തയാറാണ്)</h4> 
+</div>
+
+<div id="quizModal" class="modal"> 
+<div class="modal-content"> 
+<span class="modal-close" onclick="closeQuizModal()">×</span> 
+<h3 style="color:#9b59b6; margin-top:0;">📝 ക്വിസ്സ് ഹാൻഡ്‌റൈറ്റിംഗ് റെക്കോർഡർ</h3> 
+<div class="quiz-canvas-container"><svg id="quizDrawBoard" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg></div> 
+<div style="display:flex; gap:10px;"> 
+<button type="button" style="background:#e74c3c;" onclick="clearQuizDrawBoard()">❌ മായ്ക്കുക</button> 
+<button type="button" style="background:#2ecc71;" onclick="saveQuizDrawing()">✅ റെക്കോർഡ് ചെയ്യുക</button> 
+</div> 
+</div> 
+</div> 
+
+<script> 
+// റെപ്പോയുടെ പേര് പേജിൻ്റെ വിലാസത്തിൽ നിന്ന് തനിയെ എടുക്കുന്നു (കോപ്പി ചെയ്ത റെപ്പോയിലും ശരിയായി പ്രവർത്തിക്കാൻ)
+const IS_GH_PAGES = location.hostname.endsWith('.github.io') && location.pathname.split('/')[1];
+const GH_USER = IS_GH_PAGES ? location.hostname.split('.')[0] : "zain-zain22";
+const GH_REPO = IS_GH_PAGES ? location.pathname.split('/')[1] : "tamlets1"; 
+const GH_BRANCH = "main"; 
+
+let masterSchoolData = {}; 
+let visibilityData = { madrasas: {}, students: {} }; 
+let allPagesMemory = []; 
+let quizMemory = []; 
+let liveWordsMemory = []; 
+let readingPracticeMemory = []; 
+let pointsMemory = []; 
+let workPDFFile = null;
+let workPDFUrl = "";
+let currentZones = []; 
+let currentAudioBlobs = []; 
+let selectedImageFile = null; 
+let readingPaths = []; 
+let isReadingDrawing = false; 
+let quizPaths = []; 
+let isQuizDrawing = false; 
+let savedQuizPathsForZone = null; 
+let editingPageIndex = null;
+let dataLoadFailed = false;
+async function ghFetch(url){ const r = await fetch(url); if(!r.ok && r.status !== 404) throw new Error("load " + r.status); return r; }
+
+let recordedBlobs = { q: null, correct: null, wrong1: null, wrong2: null, point: null };
+let mediaRecorder; 
+let audioChunks = []; 
+let currentType = "";
+let liveWordCount = 0;
+let liveMediaRecorders = {};
+let tempLiveAudioBlobs = {};
+let currentHandwritingTarget = 'book'; 
+let liveHandwritingMemory = {}; 
+
+const initialVowels = { "അ":"اَ","ആ":"آ","ഇ":"اِ","ഈ":"اِی","ഉ":"اُ","ഊ":"اُو","ഋ":"ِرُ","എ":"ا٘","ഏ":"ا٘ے","ഐ":"اَیْ","ഒ":"اٗ","ഓ":"اٗو","ഔ":"اَوْ" };
+const baseConsonants = { "ൻ":"نْ","ൽ":"لْ","ർ":"رٛ","ൾ":"ۻۡ","ൺ":"ڹۡ","ൿ":"كۡ","ക്ക":"كّ","ഗ്ഗ":"گّ","ങ്ങ":"ۼّ","ച്ച":"چّ","ജ്ജ":"جّ","ഞ്ഞ":"ڿّ","ട്ട":"ڊّ","ണ്ണ":"ڹّ","ത്ത":"تّ","ദ്ധ":"دّ","ന്ന":"نّ","പ്പ":"پّ","ബ്ബ":"بّ","മ്മ":"مّ","യ്യ":"یّ","ല്ല":"لّ","വ്വ":"وّ","ശ്ശ":"ۺّ","സ്സ":"سّ","ള്ള":"ۻّ","റ്റ":"ڔّ","ന്ത":"نْت","ണ്ട":"ڹْڊ","ങ്ക":"ۼْك","ഞ്ച":"ڿْچ","മ്പ":"مْپ","ന്റ":"نْڔ","സ്ഥ":"سْت","ന്ദ":"نْد","ക്ഷ":"كْش","ക്ത":"كْت","സ്ക":"سْك","ക":"ك","ഖ":"كھ","ഗ":"گ","ഘ":"گھ","ങ":"ۼ","ച":"چ","ഛ":"چھ","ജ":"ج","ഝ":"جھ","ഞ":"ڿ","ട":"ڊ","ഠ":"ڊه","ഡ":"ڗ","ഢ":"ڗھ","ണ":"ڹ","ത":"ت","ഥ":"تھ","ദ":"د","ധ":"دھ","ന":"ن","പ":"پ","ഫ":"ف","ബ":"ب","ഭ":"بھ","മ":"م","യ":"ی","ര":"ڔ","ല":"ل","വ":"و","ശ":"ۺ","ഷ":"ش","സ":"س","ഹ":"ه","ള":"ۻ","ഴ":"ژ","റ":"ر","ക്ര":"كْر","പ്ര":"پْر","ത്ര":"تْر","പ്ല":"پْل","സ്വ":"سْو","ത്വ":"تْو" };
+const vowelSigns = { "ാ":"َا","ി":"ِ","ീ":"ِی","ു":"ُ","ൂ":"ُو","െ":"٘","േ":"ي٘","ൈ":"َیْ","ൊ":"ٗ","ോ":"ٗو","ൗ":"َوْ","ൃ":"ِرُ","്":"ۡ","ം":"مٛ","ഃ":"َهْ" };
+const chillusSpecial = { "ം":"مْ" };
+const sortedConsonants = Object.keys(baseConsonants).sort((a,b)=>b.length-a.length);
+
+function convertMalayalamToArbi(text){
+  let result="",i=0;
+  while(i<text.length){
+    let char=text[i],found=false;
+    if(initialVowels[char]){result+=initialVowels[char];i++;continue;}
+    if(chillusSpecial[char]){result+=chillusSpecial[char];i++;continue;}
+    for(let con of sortedConsonants){
+      if(text.startsWith(con,i)){
+        let ni=i+con.length,nc=text[ni];
+        if(vowelSigns[nc]){result+=baseConsonants[con]+vowelSigns[nc];i=ni+1;}
+        else{result+=baseConsonants[con]+"َ";i=ni;}
+        found=true;break;
+      }
+    }
+    if(!found){result+=char;i++;}
+  }
+  return result;
+}
+
+document.getElementById('workPdfUpload').addEventListener('change',function(e){
+    workPDFFile = e.target.files[0];
+});
+
+window.onload = function() { 
+    if(localStorage.getItem('gh_token')) { 
+        document.getElementById('ghToken').value = localStorage.getItem('gh_token'); 
+    } 
+    loadOldDataFromGitHub(); 
+    initReadingDrawingEngine(); 
+    initQuizDrawingEngine(); 
+} 
+
+function switchTab(type) {
+    document.getElementById('section-book').style.display = (type === 'book') ? 'block' : 'none';
+    document.getElementById('section-quiz').style.display = (type === 'quiz') ? 'block' : 'none';
+    document.getElementById('section-liveword').style.display = (type === 'liveword') ? 'block' : 'none';
+    document.getElementById('section-reading').style.display = (type === 'reading') ? 'block' : 'none';
+    document.getElementById('section-points').style.display = (type === 'points') ? 'block' : 'none'; 
+    
+    document.getElementById('tabBookBtn').classList.toggle('tab-active', type === 'book');
+    document.getElementById('tabQuizBtn').classList.toggle('tab-active', type === 'quiz');
+    document.getElementById('tabLiveWordBtn').classList.toggle('tab-active', type === 'liveword');
+    document.getElementById('tabReadingBtn').classList.toggle('tab-active', type === 'reading');
+    document.getElementById('tabPointsBtn').classList.toggle('tab-active', type === 'points'); 
+}
+
+function saveTokenToLocal() { 
+    let tok = document.getElementById('ghToken').value.trim(); 
+    localStorage.setItem('gh_token', tok); 
+} 
+
+async function saveWorkPDF(){
+    let token=document.getElementById('ghToken').value.trim();
+    if(!token) return alert("GitHub Token നൽകുക");
+    if(!workPDFFile) return alert("PDF തിരഞ്ഞെടുക്കുക");
+
+    let fileName = "work_pdf_"+Date.now()+".pdf";
+    await uploadToGitHubAPI("data/"+fileName, workPDFFile, token);
+    workPDFUrl="data/"+fileName;
+
+    let pdfData={ pdf:workPDFUrl };
+    let blob=new Blob([JSON.stringify(pdfData,null,2)], {type:"application/json"});
+    await uploadToGitHubAPI("data/work_pdf.json", blob, token);
+    document.getElementById("pdfStatus").innerHTML= "✅ PDF വിജയകരമായി അപ്‌ലോഡ് ചെയ്തു";
+}
+
+function parseLessonVideos() {
+    let out = [];
+    document.getElementById('lessonVideosInput').value.split('\n').forEach(line => {
+        let idx = line.indexOf('|');
+        if(idx < 0) return;
+        let lesson = parseInt(line.slice(0, idx).trim());
+        let link = line.slice(idx + 1).trim();
+        if(lesson > 0 && link) out.push({ lesson: lesson, link: link });
+    });
+    return out;
+}
+
+async function loadOldDataFromGitHub() { 
+    dataLoadFailed = false; 
+    document.getElementById('loadingOverlay').style.display = 'flex'; 
+    try { 
+        let res1 = await ghFetch('data/master_list.json?t=' + Date.now()); 
+        if(res1.ok) masterSchoolData = await res1.json();
+        let visRes = await ghFetch('data/visibility.json?t=' + Date.now());
+        if(visRes.ok) visibilityData = Object.assign({ madrasas: {}, students: {} }, await visRes.json()); 
+    } catch(e) { dataLoadFailed = true; } 
+    try { 
+        let res2 = await ghFetch('data/data_book.json?t=' + Date.now()); 
+        if(res2.ok) { 
+            let oldBook = await res2.json(); 
+            if(oldBook && oldBook.globalInfo) {
+                document.getElementById('globalClass').value = oldBook.globalInfo.class || '';
+                document.getElementById('globalSubject').value = oldBook.globalInfo.subject || '';
+                document.getElementById('globalPart').value = oldBook.globalInfo.part || '';
+                document.getElementById('globalChapter').value = oldBook.globalInfo.chapter || '';
+                document.getElementById('globalLessonName').value = oldBook.globalInfo.lessonName || '';
+                document.getElementById('globalYoutubeLink').value = oldBook.globalInfo.youtubeLink || '';
+                document.getElementById('lessonVideosInput').value = (oldBook.globalInfo.lessonVideos || []).map(v => v.lesson + ' | ' + v.link).join('\n');
+            }
+            if(oldBook && Array.isArray(oldBook.pages)) allPagesMemory = oldBook.pages.map(page => ({ ...page, isNewPage: false })); 
+        } 
+    } catch(e) { dataLoadFailed = true; } 
+    try { 
+        let res3 = await ghFetch('data/quiz_data.json?t=' + Date.now()); 
+        if(res3.ok) { 
+            let oldQuiz = await res3.json(); 
+            if(oldQuiz && Array.isArray(oldQuiz.questions)) quizMemory = oldQuiz.questions.map(q => ({ ...q, isNew: false })); 
+        } 
+    } catch(e) { dataLoadFailed = true; } 
+    try {
+    let res4 = await ghFetch('data/data.json?t=' + Date.now());
+    if(res4.ok) {
+        let oldWordData = await res4.json();
+        if(oldWordData && Array.isArray(oldWordData.words)) {
+            liveWordsMemory = oldWordData.words.map(w => ({ 
+                ...w, 
+                isNew: false, 
+                hidden: !!(w.hidden || w.isHidden) 
+            }));
+        }
+    }
+} catch(e) { dataLoadFailed = true; }
+
+    try {
+        let res5 = await ghFetch('data/data_reading.json?t=' + Date.now());
+        if(res5.ok) {
+            let oldReading = await res5.json();
+            if(oldReading && Array.isArray(oldReading.lessons)) readingPracticeMemory = oldReading.lessons;
+        }
+    } catch(e) { dataLoadFailed = true; }
+    try {
+        let res6 = await ghFetch('data/data_points.json?t=' + Date.now());
+        if(res6.ok) {
+            let oldPoints = await res6.json();
+            if(oldPoints && Array.isArray(oldPoints.points)) pointsMemory = oldPoints.points.map(p => ({ ...p, isNew: false }));
+        }
+    } catch(e) { dataLoadFailed = true; }
+
+    if(liveWordsMemory.length === 0) { addNewLiveWordRow(); } else { renderLiveWordsList(); }
+
+    loadDropdowns(); 
+    loadMadrasaManageList(); 
+    loadStudentManageList(); 
+    renderExistingPagesList(); 
+    renderExistingQuizList();
+    renderReadingLessonsList();
+    renderPointsList(); 
+    if(dataLoadFailed){ document.getElementById('syncStatus').innerText = "⚠️ ഡാറ്റ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല. പേജ് റീഫ്രഷ് ചെയ്യുക."; document.getElementById('syncStatus').style.color = "#c0392b"; } else { document.getElementById('syncStatus').innerText = "✅ ഗിറ്റ്ഹബ്ബ് ഡാറ്റ സിങ്ക് പൂർത്തിയായി!"; } 
+    document.getElementById('loadingOverlay').style.display = 'none'; 
+} 
+
+function loadDropdowns() { 
+    const m1 = document.getElementById('madrasaSelect'); m1.innerHTML = ''; 
+    Object.keys(masterSchoolData).sort().forEach(madrasa => { 
+        let opt = document.createElement('option'); opt.value = madrasa; opt.innerText = madrasa; m1.appendChild(opt); 
+    }); 
+} 
+
+function loadMadrasaManageList() {
+    let container = document.getElementById('madrasaManageList'); container.innerHTML = '';
+    Object.keys(masterSchoolData).sort().forEach(m => {
+        let hidden = !!visibilityData.madrasas[m];
+        let div = document.createElement('div'); div.className = 'manage-item' + (hidden ? ' hidden-page' : '');
+        let name = document.createElement('span'); name.textContent = (hidden ? '🙈 ' : '🏫 ') + m;
+        let actions = document.createElement('div'); actions.style.display = 'flex'; actions.style.gap = '3px';
+        let toggle = document.createElement('button'); toggle.className = 'btn-action'; toggle.textContent = hidden ? '🔓 Unhide' : '👁️ Hide'; toggle.onclick = () => toggleMadrasaHidden(m);
+        let del = document.createElement('button'); del.className = 'btn-danger'; del.textContent = '🗑️'; del.onclick = () => deleteMadrasa(m);
+        actions.append(toggle, del); div.append(name, actions); container.appendChild(div);
+    });
+}
+function toggleMadrasaHidden(name) {
+    visibilityData.madrasas[name] = !visibilityData.madrasas[name];
+    loadMadrasaManageList(); loadStudentManageList();
+} 
+
+function addMadrasaData() { 
+    let name = document.getElementById('madrasaName').value.trim(); if(!name) return alert("പേര് നൽകുക!"); 
+    if(masterSchoolData[name]) return alert("ഈ മദ്രസ നിലവിലുണ്ട്!"); masterSchoolData[name] = []; 
+    document.getElementById('madrasaName').value = ''; loadDropdowns(); loadMadrasaManageList(); 
+} 
+
+function deleteMadrasa(name) { 
+    if(confirm(`തീർച്ചയായും ${name} മദ്രസയും ഒഴിവാക്കണോ?`)) { delete masterSchoolData[name]; loadDropdowns(); loadMadrasaManageList(); loadStudentManageList(); } 
+} 
+
+function loadStudentManageList() {
+    let container = document.getElementById('studentManageList'); container.innerHTML = '';
+    let madrasa = document.getElementById('madrasaSelect').value; if(!madrasa || !masterSchoolData[madrasa]) return;
+    masterSchoolData[madrasa].sort().forEach(student => {
+        let hidden = !!(visibilityData.students[madrasa] && visibilityData.students[madrasa][student]);
+        let div = document.createElement('div'); div.className = 'manage-item' + (hidden ? ' hidden-page' : '');
+        let label = document.createElement('span'); label.textContent = (hidden ? '🙈 ' : '👤 ') + student;
+        let actions = document.createElement('div'); actions.style.display = 'flex'; actions.style.gap = '3px';
+        let toggle = document.createElement('button'); toggle.className = 'btn-action'; toggle.textContent = hidden ? '🔓 Unhide' : '👁️ Hide'; toggle.onclick = () => toggleStudentHidden(madrasa, student);
+        let del = document.createElement('button'); del.className = 'btn-danger'; del.textContent = '🗑️'; del.onclick = () => deleteStudent(madrasa, student);
+        actions.append(toggle, del); div.append(label, actions); container.appendChild(div);
+    });
+}
+function toggleStudentHidden(madrasa, student) {
+    if(!visibilityData.students[madrasa]) visibilityData.students[madrasa] = {};
+    visibilityData.students[madrasa][student] = !visibilityData.students[madrasa][student];
+    loadStudentManageList();
+} 
+
+function addStudentData() { 
+    let madrasa = document.getElementById('madrasaSelect').value; let student = document.getElementById('studentName').value.trim(); 
+    if(!madrasa) return alert("ആദ്യം മദ്രസ തിരഞ്ഞെടുക്കുക!"); if(!student) return alert("പേര് എഴുതുക!"); 
+    if(masterSchoolData[madrasa].includes(student)) return alert("ഈ കുട്ടി നിലവിലുണ്ട്!"); 
+    masterSchoolData[madrasa].push(student); document.getElementById('studentName').value = ''; loadStudentManageList(); 
+} 
+
+function deleteStudent(madrasa, student) { 
+    if(confirm(`തീർച്ചയായും ${student} എന്ന കുട്ടിയെ ഒഴിവാക്കണോ?`)) { masterSchoolData[madrasa] = masterSchoolData[madrasa].filter(s => s !== student); loadStudentManageList(); } 
+} 
+
+function renderExistingPagesList() { 
+    let container = document.getElementById('existingPagesList'); container.innerHTML = ''; 
+    if(allPagesMemory.length === 0) { container.innerHTML = '<p style="font-size:12px; color:#999; text-align:center;">പേജുകൾ ഒന്നും ലഭ്യമല്ല.</p>'; return; } 
+    allPagesMemory.forEach((page, idx) => { 
+        let div = document.createElement('div'); div.className = 'manage-item' + (page.hidden ? ' hidden-page' : ''); 
+        div.innerHTML = `<div><b>പേജ് ${idx + 1}</b> <span style="color:#3498db;">(പാഠം: ${page.lesson || 1})</span></div> 
+        <div style="display:flex; gap:2px;">
+        <button class="btn-action" style="background:#7f8c8d; padding:4px 6px;" onclick="movePageUp(${idx})">🔼</button>
+        <button class="btn-action" style="background:#7f8c8d; padding:4px 6px;" onclick="movePageDown(${idx})">🔽</button>
+        <button class="btn-action" style="background:#2ecc71;" onclick="editPageFromList(${idx})">✏️ Edit</button>
+        <button class="btn-action" onclick="toggleHidePage(${idx})">${page.hidden ? '🔓 Show' : '👁️ Hide'}</button>
+        <button class="btn-danger" onclick="deletePage(${idx})">🗑️</button>
+        </div> `; 
+        container.appendChild(div); 
+    }); 
+    document.getElementById('pageNumberBadge').innerText = `ആകെ പേജുകൾ: ${allPagesMemory.length}`; 
+    if(allPagesMemory.length > 0 && editingPageIndex === null) document.getElementById('lessonNum').value = allPagesMemory[allPagesMemory.length - 1].lesson || 1; 
+} 
+
+function movePageUp(index) {
+    if(index === 0) return;
+    let temp = allPagesMemory[index];
+    allPagesMemory[index] = allPagesMemory[index - 1];
+    allPagesMemory[index - 1] = temp;
+    renderExistingPagesList();
+}
+
+function movePageDown(index) {
+    if(index === allPagesMemory.length - 1) return;
+    let temp = allPagesMemory[index];
+    allPagesMemory[index] = allPagesMemory[index + 1];
+    allPagesMemory[index + 1] = temp;
+    renderExistingPagesList();
+}
+
+function editPageFromList(index) {
+    editingPageIndex = index;
+    let page = allPagesMemory[index];
+    document.getElementById('mappingSection').style.display = 'block';
+    document.getElementById('lessonNum').value = page.lesson || 1;
+    document.getElementById('bookImg').src = page.image || '';
+    
+    currentZones = JSON.parse(JSON.stringify(page.zones));
+    currentAudioBlobs = page.audioBlobs ? [...page.audioBlobs] : []; 
+    clearReadingDrawBoard();
+    readingPaths = [];
+    let legacyLines = page.readingPaths ? JSON.parse(JSON.stringify(page.readingPaths)) : [];
+    if(!currentZones.some(z => Array.isArray(z.linePaths))) {
+        // പഴയ രീതി (വരയുടെ ക്രമം = വാക്കിന്റെ ക്രമം) ഓരോ വാക്കിലേക്കും മാറ്റുന്നു
+        currentZones.forEach((z, zi) => { z.linePaths = legacyLines[zi] ? [legacyLines[zi]] : null; });
+        readingPaths = legacyLines.slice(currentZones.length);
+    }
+    refreshReadingBoard();
+    savedQuizPathsForZone = null; document.getElementById('quizStatusText').innerText = "";
+    
+    document.getElementById('zoneCount').innerText = `(${currentZones.length} വാക്കുകൾ ലഭ്യമാണ്)`;
+    document.getElementById('btnSavePageFinal').innerText = "💾 ഈ പേജിലെ മാറ്റങ്ങൾ സ്ഥിരപ്പെടുത്തുക";
+    
+    renderZoneEditList();
+    document.getElementById('section-book').scrollIntoView({ behavior: 'smooth' });
+}
+
+function refreshReadingBoard() {
+    let board = document.getElementById('pageDrawBoard');
+    board.innerHTML = "";
+    const NS = "http://www.w3.org/2000/svg";
+    currentZones.forEach((z, zi) => {
+        (z.linePaths || []).forEach((path, pi) => {
+            if(!path || path.length === 0) return;
+            const g = document.createElementNS(NS, "g");
+            for(let i = 0; i < 12; i++) {
+                let p = document.createElementNS(NS, "path");
+                p.setAttribute("transform", `translate(${(i-6)*0.3}, ${-(i-6)})`);
+                p.setAttribute("stroke", "#27ae60"); p.setAttribute("stroke-width", "2");
+                p.setAttribute("fill", "none"); p.setAttribute("stroke-linecap", "round");
+                let d = `M ${path[0].x} ${path[0].y}`;
+                for(let k = 1; k < path.length; k++) d += ` L ${path[k].x} ${path[k].y}`;
+                p.setAttribute("d", d); g.appendChild(p);
+            }
+            board.appendChild(g);
+            if(pi === 0) {
+                let t = document.createElementNS(NS, "text");
+                t.setAttribute("x", Math.max(10, path[0].x - 30)); t.setAttribute("y", Math.max(40, path[0].y - 10));
+                t.setAttribute("font-size", "40"); t.setAttribute("font-weight", "bold"); t.setAttribute("fill", "#c0392b");
+                t.textContent = String(zi + 1);
+                board.appendChild(t);
+            }
+        });
+    });
+    (readingPaths || []).forEach(path => {
+        if(!path || path.length === 0) return;
+        const g = document.createElementNS(NS, "g");
+        for(let i = 0; i < 12; i++) {
+            let p = document.createElementNS(NS, "path");
+            p.setAttribute("transform", `translate(${(i-6)*0.3}, ${-(i-6)})`);
+            p.setAttribute("stroke", "#2980b9"); p.setAttribute("stroke-width", "2");
+            p.setAttribute("fill", "none"); p.setAttribute("stroke-linecap", "round");
+            let d = `M ${path[0].x} ${path[0].y}`;
+            for(let k = 1; k < path.length; k++) d += ` L ${path[k].x} ${path[k].y}`;
+            p.setAttribute("d", d); g.appendChild(p);
+        }
+        board.appendChild(g);
+    });
+    document.getElementById('readingDrawStatus').innerText = (readingPaths && readingPaths.length) ? `🔵 വാക്കിന് നൽകാത്ത വരകൾ: ${readingPaths.length}` : "";
+}
+
+function clearPendingLines() {
+    readingPaths = [];
+    refreshReadingBoard();
+}
+
+function assignPendingLineToZone(zIdx) {
+    if(!readingPaths || readingPaths.length === 0) return alert("ആദ്യം പേജിലെ ചിത്രത്തിൽ ഈ വാക്കിനുള്ള വര വരയ്ക്കുക!");
+    currentZones[zIdx].linePaths = JSON.parse(JSON.stringify(readingPaths));
+    readingPaths = [];
+    refreshReadingBoard();
+    renderZoneEditList();
+}
+
+function removeZoneLine(zIdx) {
+    currentZones[zIdx].linePaths = null;
+    refreshReadingBoard();
+    renderZoneEditList();
+}
+
+function redrawReadingPaths(paths) {
+    let board = document.getElementById('pageDrawBoard');
+    board.innerHTML = "";
+    (paths || []).forEach(path => {
+        if(!path || path.length === 0) return;
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        for(let i = 0; i < 12; i++) {
+            let p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            p.setAttribute("transform", `translate(${(i-6)*0.3}, ${-(i-6)})`);
+            p.setAttribute("stroke", "#2980b9"); p.setAttribute("stroke-width", "2");
+            p.setAttribute("fill", "none"); p.setAttribute("stroke-linecap", "round");
+            let d = `M ${path[0].x} ${path[0].y}`;
+            for(let k = 1; k < path.length; k++) d += ` L ${path[k].x} ${path[k].y}`;
+            p.setAttribute("d", d); g.appendChild(p);
+        }
+        board.appendChild(g);
+    });
+}
+
+function renderZoneEditList() {
+    let container = document.getElementById('zoneEditList');
+    container.innerHTML = '';
+    if(currentZones.length === 0) {
+        document.getElementById('zoneEditContainer').style.display = 'none';
+        return;
+    }
+    document.getElementById('zoneEditContainer').style.display = 'block';
+    currentZones.forEach((zone, zIdx) => {
+        let d = document.createElement('div');
+        d.className = 'manage-item';
+        d.style.cssText = 'padding:6px; background:#fff; flex-wrap:wrap; gap:4px;';
+
+        let inp = document.createElement('input');
+        inp.type = 'text'; inp.className = 'arabic-input'; inp.id = `edit_z_text_${zIdx}`;
+        inp.value = zone.text || '';
+        inp.style.cssText = 'width:100%; margin:0; padding:4px;';
+        let numLbl = document.createElement('div'); numLbl.style.cssText = 'font-size:12px; font-weight:bold; color:#c0392b; width:100%;'; numLbl.innerText = `വാക്ക് ${zIdx + 1}`; d.appendChild(numLbl);
+        inp.onchange = () => updateZoneTextInMemory(zIdx);
+        d.appendChild(inp);
+
+        let audioSrc = "";
+        if(zone.localAudioIndex !== undefined && currentAudioBlobs[zone.localAudioIndex]) {
+            audioSrc = URL.createObjectURL(currentAudioBlobs[zone.localAudioIndex]);
+        } else if(zone.audioSrc) {
+            audioSrc = zone.audioSrc;
+        }
+        let st = document.createElement('div');
+        st.style.cssText = 'font-size:11px; color:#27ae60; width:100%;';
+        let hwCount = zone.writingPaths ? zone.writingPaths.length : 0;
+        let lineCount = zone.linePaths ? zone.linePaths.length : 0;
+        st.innerText = (audioSrc ? '🔊 ശബ്ദമുണ്ട്' : '🎙️ ശബ്ദമില്ല') + '  |  ' + (hwCount ? `✍️ ഹാൻഡ്‌റൈറ്റിംഗ് (${hwCount} വര)` : '✍️ ഹാൻഡ്‌റൈറ്റിംഗ് ഇല്ല') + '  |  ' + (lineCount ? '🖍️ പേജിൽ വരയുണ്ട്' : '🖍️ പേജിൽ വരയില്ല');
+        d.appendChild(st);
+
+        if(audioSrc) {
+            let au = document.createElement('audio');
+            au.controls = true; au.preload = 'none'; au.src = audioSrc;
+            au.style.cssText = 'width:100%; height:30px;';
+            d.appendChild(au);
+        }
+
+        let lineBtn = document.createElement('button');
+        lineBtn.type = 'button';
+        lineBtn.style.cssText = 'padding:4px 8px; font-size:11px; width:auto; margin:0; background:#27ae60;';
+        if(lineCount) {
+            lineBtn.innerText = '🖍️ വര ഒഴിവാക്കി വീണ്ടും വരയ്ക്കുക';
+            lineBtn.onclick = () => removeZoneLine(zIdx);
+        } else {
+            lineBtn.innerText = '✔ വരച്ച വര ഈ വാക്കിന് നൽകുക';
+            lineBtn.onclick = () => assignPendingLineToZone(zIdx);
+        }
+
+        let recBtn = document.createElement('button');
+        recBtn.type = 'button'; recBtn.id = `zone_rec_btn_${zIdx}`; recBtn.className = 'btn-record';
+        recBtn.style.cssText = 'padding:4px 8px; font-size:11px; width:auto; margin:0;';
+        recBtn.innerText = audioSrc ? '🎤 ശബ്ദം മാറ്റി റെക്കോർഡ് ചെയ്യുക' : '🎤 ശബ്ദം റെക്കോർഡ് ചെയ്യുക';
+        recBtn.onclick = () => toggleZoneRecording(zIdx);
+        d.appendChild(recBtn);
+        d.appendChild(lineBtn);
+
+        let hwBtn = document.createElement('button');
+        hwBtn.type = 'button'; hwBtn.className = 'btn-purple';
+        hwBtn.style.cssText = 'padding:4px 8px; font-size:11px; width:auto; margin:0;';
+        hwBtn.innerText = hwCount ? '✍️ ഹാൻഡ്‌റൈറ്റിംഗ് തിരുത്തുക' : '✍️ ഹാൻഡ്‌റൈറ്റിംഗ് ചേർക്കുക';
+        hwBtn.onclick = () => openQuizModal('zone:' + zIdx);
+        d.appendChild(hwBtn);
+
+        let delBtn = document.createElement('button');
+        delBtn.type = 'button'; delBtn.className = 'btn-danger';
+        delBtn.style.cssText = 'padding:4px 8px; font-size:11px; width:auto; margin:0;';
+        delBtn.innerText = '🗑️';
+        delBtn.onclick = () => deleteZoneFromCurrentPage(zIdx);
+        d.appendChild(delBtn);
+
+        container.appendChild(d);
+    });
+}
+
+let zoneRecorder = null;
+function toggleZoneRecording(zIdx) {
+    if(zoneRecorder && zoneRecorder.state === "recording") { zoneRecorder.stop(); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+        let chunks = [];
+        zoneRecorder = new MediaRecorder(stream);
+        zoneRecorder.addEventListener("dataavailable", e => chunks.push(e.data));
+        zoneRecorder.addEventListener("stop", () => {
+            stream.getTracks().forEach(t => t.stop());
+            const blob = new Blob(chunks, { type: 'audio/mp3' });
+            currentAudioBlobs.push(blob);
+            if(currentZones[zIdx]) currentZones[zIdx].localAudioIndex = currentAudioBlobs.length - 1;
+            renderZoneEditList();
+        });
+        zoneRecorder.start();
+        let b = document.getElementById(`zone_rec_btn_${zIdx}`);
+        if(b) b.innerText = '🛑 റെക്കോർഡിംഗ് നിർത്തുക';
+    }).catch(() => alert("മൈക്ക് പെർമിഷൻ നൽകുക!"));
+}
+
+function updateZoneTextInMemory(zIdx) {
+    currentZones[zIdx].text = document.getElementById(`edit_z_text_${zIdx}`).value.trim();
+}
+
+function deleteZoneFromCurrentPage(zIdx) {
+    if(confirm("ഈ വാക്ക് പേജിൽ നിന്നും ഒഴിവാക്കണോ?")) {
+        currentZones.splice(zIdx, 1);
+        refreshReadingBoard();
+        document.getElementById('zoneCount').innerText = `(${currentZones.length} വാക്കുകൾ ലഭ്യമാണ്)`;
+        renderZoneEditList();
+    }
+}
+
+function toggleHidePage(index) { allPagesMemory[index].hidden = !allPagesMemory[index].hidden; renderExistingPagesList(); } 
+function deletePage(index) { if(confirm(`തീർച്ചയായും പേജ് ${index + 1} ഡിലീറ്റ് ചെയ്യണോ?`)) { allPagesMemory.splice(index, 1); renderExistingPagesList(); } } 
+
+function openQuizModal(target) { 
+    currentHandwritingTarget = target;
+    document.getElementById('quizModal').style.display = 'flex'; 
+    clearQuizDrawBoard(); 
+    
+    if (target === 'book') {
+        if(savedQuizPathsForZone) { 
+            quizPaths = JSON.parse(JSON.stringify(savedQuizPathsForZone)); 
+            redrawQuizPaths(); 
+        } 
+    } else if (String(target).startsWith('zone:')) {
+        let zz = currentZones[parseInt(String(target).split(':')[1])];
+        if (zz && zz.writingPaths) {
+            quizPaths = JSON.parse(JSON.stringify(zz.writingPaths));
+            redrawQuizPaths();
+        }
+    } else {
+        if (liveHandwritingMemory[target]) {
+            quizPaths = JSON.parse(JSON.stringify(liveHandwritingMemory[target]));
+            redrawQuizPaths();
+        }
+    }
+} 
+
+function closeQuizModal() { document.getElementById('quizModal').style.display = 'none'; } 
+
+const imageUploader = document.getElementById('imageUploader'); 
+imageUploader.addEventListener('change', function(e) { 
+    selectedImageFile = e.target.files[0]; if(!selectedImageFile) return; 
+    editingPageIndex = null;
+    const reader = new FileReader(); 
+    reader.onload = function(event) { 
+        document.getElementById('bookImg').onload = function() { 
+            document.getElementById('mappingSection').style.display = 'block'; 
+            document.getElementById('zoneEditContainer').style.display = 'none';
+            clearReadingDrawBoard(); clearQuizDrawBoard(); savedQuizPathsForZone = null; document.getElementById('quizStatusText').innerText = ""; 
+            document.getElementById('btnSavePageFinal').innerText = "➕ ഈ പേജ് സേവ് ചെയ്ത് ലിസ്റ്റിലേക്ക് മാറ്റുക";
+        } 
+        document.getElementById('bookImg').src = event.target.result; 
+    } 
+    reader.readAsDataURL(selectedImageFile); 
+}); 
+
+function clearReadingDrawBoard() { 
+    document.getElementById('pageDrawBoard').innerHTML = ""; 
+    readingPaths = []; 
+    document.getElementById('readingDrawStatus').innerText = ""; 
+}
+
+function undoLastReadingLine() {
+    let board = document.getElementById('pageDrawBoard');
+    if(readingPaths.length === 0){
+        alert("മാറ്റാൻ വരകളൊന്നുമില്ല");
+        return;
+    }
+    readingPaths.pop();
+    let groups = board.querySelectorAll("g");
+    if(groups.length > 0){
+        board.removeChild(groups[groups.length - 1]);
+    }
+    document.getElementById('readingDrawStatus').innerText = `✏️ ബാക്കി വരകൾ: ${readingPaths.length}`;
+} 
+
+function initReadingDrawingEngine() { 
+    let board = document.getElementById('pageDrawBoard');
+    function getCoords(e) { const rect = board.getBoundingClientRect(); let clientX = e.clientX ?? e.touches?.[0]?.clientX ?? 0; let clientY = e.clientY ?? e.touches?.[0]?.clientY ?? 0; return { x: Math.round(((clientX - rect.left) / rect.width) * 1000), y: Math.round(((clientY - rect.top) / rect.height) * 1000) }; } 
+    function start(e) { isReadingDrawing = true; const c = getCoords(e); const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); for(let i=0; i<12; i++) { let p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("transform", `translate(${(i-6)*0.3}, ${-(i-6)})`); p.setAttribute("stroke", "#2980b9"); p.setAttribute("stroke-width", "2"); p.setAttribute("fill", "none"); p.setAttribute("stroke-linecap", "round"); p.setAttribute("d", `M ${c.x} ${c.y}`); g.appendChild(p); } board.appendChild(g); readingPaths.push([{x: c.x, y: c.y}]); } 
+    function move(e) { if(!isReadingDrawing) return; const c = getCoords(e); const g = board.lastElementChild; if(!g) return; g.querySelectorAll("path").forEach(p => p.setAttribute("d", p.getAttribute("d") + ` L ${c.x} ${c.y}`)); readingPaths[readingPaths.length - 1].push({x: c.x, y: c.y}); } 
+    function end() { if(isReadingDrawing) { isReadingDrawing = false; document.getElementById('readingDrawStatus').innerText = `✏️ വരകൾ ചേർത്തു (${readingPaths.length})`; } } 
+    board.addEventListener("mousedown", start); board.addEventListener("mousemove", move); window.addEventListener("mouseup", end); 
+    board.addEventListener("touchstart", start, {passive:false}); board.addEventListener("touchmove", move, {passive:false}); window.addEventListener("touchend", end); 
+} 
+
+function clearQuizDrawBoard() { document.getElementById('quizDrawBoard').innerHTML = ""; quizPaths = []; } 
+
+function initQuizDrawingEngine() { 
+    let qboard = document.getElementById('quizDrawBoard');
+    if(!qboard) return;
+
+    function getCoords(e) { 
+        const rect = qboard.getBoundingClientRect(); 
+        let clientX = e.clientX ?? e.touches?.[0]?.clientX ?? 0; 
+        let clientY = e.clientY ?? e.touches?.[0]?.clientY ?? 0; 
+        return { 
+            x: Math.round(((clientX - rect.left) / rect.width) * 1000), 
+            y: Math.round(((clientY - rect.top) / rect.height) * 1000) 
+        }; 
+    } 
+
+    function start(e) { 
+        if(e.type === 'touchstart') e.preventDefault(); 
+        isQuizDrawing = true; 
+        const c = getCoords(e); 
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); 
+        
+        let p = document.createElementNS("http://www.w3.org/2000/svg", "path"); 
+        p.setAttribute("stroke", "#e74c3c"); 
+        p.setAttribute("stroke-width", "5"); 
+        p.setAttribute("fill", "none"); 
+        p.setAttribute("stroke-linecap", "round"); 
+        p.setAttribute("stroke-linejoin", "round"); 
+        p.setAttribute("d", `M ${c.x} ${c.y}`); 
+        
+        g.appendChild(p); 
+        qboard.appendChild(g); 
+        quizPaths.push([{x: c.x, y: c.y}]); 
+    } 
+
+    function move(e) { 
+        if(!isQuizDrawing) return; 
+        if(e.type === 'touchmove') e.preventDefault(); 
+        const c = getCoords(e); 
+        const g = qboard.lastElementChild; 
+        if(!g) return; 
+        
+        let p = g.querySelector("path"); 
+        if(p) {
+            let currentD = p.getAttribute("d");
+            p.setAttribute("d", currentD + ` L ${c.x} ${c.y}`); 
+            quizPaths[quizPaths.length - 1].push({x: c.x, y: c.y});
+        }
+    } 
+
+    function end() { 
+        isQuizDrawing = false; 
+    } 
+
+    // പഴയ ഇവന്റ് ലിസണറുകൾ ക്ലിയർ ചെയ്ത് പുതിയത് നൽകുന്നു
+    qboard.onmousedown = start; 
+    qboard.onmousemove = move; 
+    window.onmouseup = end; 
+    
+    qboard.ontouchstart = start; 
+    qboard.ontouchmove = move; 
+    window.ontouchend = end; 
+}
+
+
+function redrawQuizPaths() { 
+    let qboard = document.getElementById('quizDrawBoard'); qboard.innerHTML = ""; 
+    quizPaths.forEach(path => { const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); for(let i=0; i<16; i++) { let p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("transform", `translate(${(i-8)*0.4}, ${-(i-8)})`); p.setAttribute("stroke", "#e74c3c"); p.setAttribute("stroke-width", "2"); p.setAttribute("fill", "none"); p.setAttribute("stroke-linecap", "round"); let dStr = `M ${path[0].x} ${path[0].y}`; for(let pt=1; pt<path.length; pt++) { dStr += ` L ${path[pt].x} ${path[pt].y}`; } p.setAttribute("d", dStr); g.appendChild(p); } qboard.appendChild(g); }); 
+} 
+
+function saveQuizDrawing() { 
+    if(quizPaths.length === 0) return alert("ആദ്യം ബോക്സിൽ എഴുതുക!"); 
+    if (currentHandwritingTarget === 'book') {
+        savedQuizPathsForZone = JSON.parse(JSON.stringify(quizPaths)); 
+        document.getElementById('quizStatusText').innerText = `📝 ഹാൻഡ്‌റൈറ്റിംഗ് റെക്കോർഡ് ചെയ്തു (${savedQuizPathsForZone.length} Lines)`; 
+    } else if (String(currentHandwritingTarget).startsWith('zone:')) {
+        let zi = parseInt(String(currentHandwritingTarget).split(':')[1]);
+        if (currentZones[zi]) currentZones[zi].writingPaths = JSON.parse(JSON.stringify(quizPaths));
+        closeQuizModal();
+        renderZoneEditList();
+        return;
+    } else {
+        let rowId = currentHandwritingTarget;
+        liveHandwritingMemory[rowId] = JSON.parse(JSON.stringify(quizPaths));
+        document.getElementById(`live_hw_status_${rowId}`).innerText = `📝 ഹാൻഡ്‌റൈറ്റിംഗ് റെക്കോർഡ് ചെയ്തു (${liveHandwritingMemory[rowId].length} Lines)`;
+    }
+    closeQuizModal(); 
+} 
+
+function startRecordingBook() { 
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => { 
+        mediaRecorder = new MediaRecorder(stream); mediaRecorder.start(); audioChunks = []; 
+        mediaRecorder.addEventListener("dataavailable", event => audioChunks.push(event.data)); 
+        mediaRecorder.addEventListener("stop", () => { 
+            const audioBlob = new Blob(audioChunks, { type: 'audio/mp3' }); currentAudioBlobs.push(audioBlob); 
+            document.getElementById('audioPlayback').src = URL.createObjectURL(audioBlob); document.getElementById('audioPlayback').style.display = 'block'; 
+        }); 
+        document.getElementById('startBtn').style.display = 'none'; document.getElementById('stopBtn').style.display = 'block'; document.getElementById('recordStatus').innerText = "🔴 റെക്കോർഡ് ചെയ്യുന്നു..."; 
+    }).catch(() => alert("മൈക്ക് പെർമിഷൻ നൽകുക!")); 
+} 
+
+function stopRecordingBook() { mediaRecorder.stop(); document.getElementById('startBtn').style.display = 'block'; document.getElementById('stopBtn').style.display = 'none'; document.getElementById('recordStatus').innerText = "✅ റെക്കോർഡിംഗ് കഴിഞ്ഞു."; } 
+
+// ക്വിസ്സ് ചോദ്യങ്ങൾക്കും ഉത്തരങ്ങൾക്കും വോയ്സ് റെക്കോർഡ് ചെയ്യാൻ പരിഹാരം നൽകിയ ഫങ്ഷനുകൾ:
+function startRecordingQuiz(type) {
+    currentType = type;
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+      let options = { mimeType: 'audio/webm' };
+      if (MediaRecorder.isTypeSupported('audio/mp4')) {
+        options = { mimeType: 'audio/mp4' };
+      }
+      mediaRecorder = new MediaRecorder(stream, options);
+      audioChunks = [];
+      
+      mediaRecorder.addEventListener("dataavailable", event => {
+        audioChunks.push(event.data);
+      });
+      
+      mediaRecorder.addEventListener("stop", () => {
+        const audioBlob = new Blob(audioChunks, { type: options.mimeType });
+        recordedBlobs[currentType] = audioBlob;
+        
+        const audioPlayback = document.getElementById('playback_' + currentType);
+        audioPlayback.src = URL.createObjectURL(audioBlob);
+        audioPlayback.style.display = 'block';
+      });
+      
+      mediaRecorder.start();
+      
+      document.getElementById('startBtn_' + type).style.display = 'none';
+      document.getElementById('stopBtn_' + type).style.display = 'block';
+      document.getElementById('status_' + type).innerText = "🔴 റെക്കോർഡ് ചെയ്യുന്നു...";
+    }).catch(err => {
+      alert("മൈക്ക് പെർമിഷൻ ലഭ്യമല്ല അല്ലെങ്കിൽ ബ്ലോക്ക് ചെയ്തിരിക്കുന്നു!");
+    });
+}
+
+function stopRecordingQuiz(type) {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      mediaRecorder.stop();
+    }
+    document.getElementById('startBtn_' + type).style.display = 'block';
+    document.getElementById('stopBtn_' + type).style.display = 'none';
+    document.getElementById('status_' + type).innerText = "✅ റെക്കോർഡിംഗ് വിജയകരമായി പൂർത്തിയായി.";
+}
+
+function saveWordZone() { 
+    let arabic = document.getElementById('arabicText').value.trim(); 
+    if (currentAudioBlobs.length === 0 || currentAudioBlobs.length <= (currentZones.filter(z => !z.audioSrc).length)) {
+        if(editingPageIndex === null) return alert("ഓഡിയോ റെക്കോർഡ് ചെയ്യുക!"); 
+    }
+    let isTextAlreadyExists = false; 
+    if (arabic !== "") { 
+        allPagesMemory.forEach((page, pIdx) => { 
+            if(pIdx !== editingPageIndex && page.zones && Array.isArray(page.zones)) {
+                page.zones.forEach(zone => { if (zone.text && zone.text.trim() === arabic) isTextAlreadyExists = true; }); 
+            }
+        }); 
+        currentZones.forEach(zone => { if (zone.text && zone.text.trim() === arabic) isTextAlreadyExists = true; }); 
+    } 
+    if (isTextAlreadyExists) { arabic = ""; alert("⚠️ ഈ വാക്ക് നിലവിലുണ്ട്! ടെക്സ്റ്റ് ഒഴിവാക്കി ഓഡിയോ റെക്കോർഡ് ലിങ്ക് ചെയ്യുന്നു."); } 
+
+    let newZoneObj = { coords: { left: 0, top: 0, width: 15, height: 6 }, text: arabic, writingPaths: savedQuizPathsForZone ? savedQuizPathsForZone : null, linePaths: readingPaths.length > 0 ? JSON.parse(JSON.stringify(readingPaths)) : null };
+    if(currentAudioBlobs.length > 0) {
+        newZoneObj.localAudioIndex = currentAudioBlobs.length - 1;
+    } else if(editingPageIndex !== null) {
+        newZoneObj.audioSrc = ""; 
+    }
+    currentZones.push(newZoneObj); 
+    readingPaths = []; refreshReadingBoard();
+
+    document.getElementById('zoneCount').innerText = `(${currentZones.length} വാക്കുകൾ ലഭ്യമാണ്)`; document.getElementById('audioPlayback').style.display = 'none'; document.getElementById('recordStatus').innerText = ""; document.getElementById('arabicText').value = ""; savedQuizPathsForZone = null; document.getElementById('quizStatusText').innerText = ""; 
+    renderZoneEditList();
+    alert("🎯 വാക്ക് വിജയകരമായി ലിങ്ക് ചെയ്തു!"); 
+} 
+
+function addNextPageToMemory() { 
+    let lesson = parseInt(document.getElementById('lessonNum').value); 
+    if(!lesson || lesson < 1) return alert("പാഠം നമ്പർ നൽകുക!"); 
+
+    if(readingPaths.length > 0 && !confirm("വരച്ച ചില വരകൾ ഒരു വാക്കിനും നൽകിയിട്ടില്ല. അവ ഒഴിവാക്കി സേവ് ചെയ്യണോ?")) return;
+    if(editingPageIndex !== null) {
+        allPagesMemory[editingPageIndex].lesson = lesson;
+        allPagesMemory[editingPageIndex].zones = currentZones;
+        allPagesMemory[editingPageIndex].audioBlobs = currentAudioBlobs;
+        allPagesMemory[editingPageIndex].readingPaths = null;
+        alert(`പേജ് ${editingPageIndex + 1} വിജയകരമായി തിരുത്തി!`);
+        editingPageIndex = null;
+    } else {
+        if(!selectedImageFile || currentZones.length === 0) return alert("ചിത്രവും ഓഡിയോയും ആവശ്യമാണ്!"); 
+        allPagesMemory.push({ isNewPage: true, imageFile: selectedImageFile, lesson: lesson, zones: currentZones, audioBlobs: currentAudioBlobs, readingPaths: null, hidden: false }); 
+        alert(`ഈ പേജ് പാഠം ${lesson}-ലേക്ക് മാറ്റി!`); 
+    }
+
+    currentZones = []; currentAudioBlobs = []; selectedImageFile = null; readingPaths = []; document.getElementById('imageUploader').value = ''; document.getElementById('mappingSection').style.display = 'none'; document.getElementById('zoneCount').innerText = "(0 വാക്കുകൾ ചേർത്തു)"; document.getElementById('zoneEditContainer').style.display = 'none'; clearReadingDrawBoard(); renderExistingPagesList(); 
+} 
+
+function renderExistingQuizList() {
+    let container = document.getElementById('existingQuizList'); container.innerHTML = '';
+    if(quizMemory.length === 0) { container.innerHTML = '<p style="font-size:12px; color:#999; text-align:center;">ചോദ്യങ്ങൾ ഒന്നും ലഭ്യമല്ല.</p>'; return; }
+    quizMemory.forEach((quiz, idx) => {
+        let div = document.createElement('div'); div.className = 'manage-item' + (quiz.hidden ? ' hidden-page' : '');
+        let previewText = quiz.qText ? ` - ${quiz.qText.substring(0, 25)}...` : '';
+        let hasVoice = (quiz.blobs && quiz.blobs.q) || quiz.qSrc;
+        let voiceBadge = hasVoice ? '<span style="color:#2ecc71;font-size:11px;">(🔊 ശബ്ദമുണ്ട്)</span>' : '<span style="color:#e74c3c;font-size:11px;">(🎙️ ശബ്ദമില്ല)</span>';
+        div.innerHTML = `<div><b>${idx + 1}</b>${previewText} ${voiceBadge}</div>
+        <div style="display:flex; gap:2px; flex-wrap:wrap;">
+            <button class="btn-action" style="background:#3498db; padding:4px 6px;" onclick="loadQuizToEdit(${idx})">🎙️ Edit</button>
+            <button class="btn-action" onclick="toggleQuizHidden(${idx})">${quiz.hidden ? '🔓 Unhide' : '👁️ Hide'}</button>
+            <button class="btn-danger" style="padding:4px 6px;" onclick="deleteQuiz(${idx})">🗑️</button>
+        </div>`;
+        container.appendChild(div);
+    });
+    document.getElementById('quizCountBadge').innerText = `ആകെ ചോദ്യങ്ങൾ: ${quizMemory.length}`;
+}
+function toggleQuizHidden(index) { quizMemory[index].hidden = !quizMemory[index].hidden; renderExistingQuizList(); }
+
+function deleteQuiz(index) { if(confirm(`തീർച്ചയായും ചോദ്യം ${index + 1} ഡിലീറ്റ് ചെയ്യണോ?`)) { quizMemory.splice(index, 1); renderExistingQuizList(); } }
+
+function importBulkQuizzes() {
+    let rawText = document.getElementById('bulkQuizInput').value.trim();
+    if(!rawText) return alert("ദയവായി ചോദ്യങ്ങൾ ബോക്സിൽ ടൈപ്പ് ചെയ്യുക!");
+    
+    let lines = rawText.split('\n');
+    let importedCount = 0;
+    
+    lines.forEach(line => {
+        let parts = line.split('|');
+        if(parts.length >= 4) {
+            quizMemory.push({
+                isNew: true,
+                qText: parts[0].trim(),
+                correctText: parts[1].trim(),
+                wrong1Text: parts[2].trim(),
+                wrong2Text: parts[3].trim(),
+                blobs: null,
+                qSrc: "", correctSrc: "", wrong1Src: "", wrong2Src: ""
+            });
+            importedCount++;
+        }
+    });
+    
+    if(importedCount > 0) {
+        alert(`🎉 വിജയകരം! ${importedCount} ചോദ്യങ്ങൾ ലിസ്റ്റിലേക്ക് ചേർത്തു. ഇനി താഴെയുള്ള ലിസ്റ്റിൽ നിന്ന് 'ശബ്ദം നൽകുക' ബട്ടൺ അമർത്തി ഓരോന്നിനും വോയ്സ് നൽകാം.`);
+        document.getElementById('bulkQuizInput').value = "";
+        renderExistingQuizList();
+    } else {
+        alert("⚠️ ഫോർമാറ്റ് മാറിയോ എന്ന് പരിശോധിക്കുക (ചോദ്യം | ശരിയുത്തരം | തെറ്റ്1 | തെറ്റ്2)");
+    }
+}
+
+function importBulkWords() {
+    let rawText = document.getElementById('bulkWordInput').value.trim();
+    if(!rawText) return alert("ദയവായി വാക്കുകളോ പാരഗ്രാഫോ ബോക്സിൽ ടൈപ്പ് ചെയ്യുക!");
+    
+    let wordsArray = [];
+    let uniqueWords = new Set(); 
+
+    let existingInputs = document.querySelectorAll('#liveWordsContainer input[type="text"]');
+    existingInputs.forEach(input => {
+        if(input.id.startsWith('live_mal_')) { 
+            uniqueWords.add(input.value.trim());
+        }
+    });
+
+    if (rawText.includes('\n') || rawText.includes('|')) {
+        let lines = rawText.split('\n');
+        lines.forEach(line => {
+            if(!line.trim()) return;
+            let parts = line.split('|');
+            let malPart = parts[0].trim();
+            let arbiPart = (parts.length >= 2 && parts[1].trim() !== '') ? parts[1].trim() : convertMalayalamToArbi(malPart);
+            
+            if(malPart && !uniqueWords.has(malPart)) {
+                uniqueWords.add(malPart);
+                wordsArray.push({ mal: malPart, arbi: arbiPart });
+            }
+        });
+    } else {
+        let cleanText = rawText.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?"'']/g, " ");
+        let words = cleanText.split(/\s+/);
+        
+        words.forEach(word => {
+            let malPart = word.trim();
+            if(malPart && isNaN(malPart)) {
+                if(!uniqueWords.has(malPart)) {
+                    uniqueWords.add(malPart);
+                    let arbiPart = convertMalayalamToArbi(malPart); 
+                    wordsArray.push({ mal: malPart, arbi: arbiPart });
+                }
+            }
+        });
+    }
+    
+    if(wordsArray.length === 0) return alert("⚠️ പുതിയ വാക്കുകളൊന്നും കണ്ടെത്താനായില്ല! (എല്ലാം നിലവിലുള്ളവയോ അല്ലെങ്കിൽ ബോക്സ് കാലിയോ ആണ്)");
+
+    if(liveWordsMemory.length === 0) {
+        let container = document.getElementById('liveWordsContainer');
+        if(container) container.innerHTML = '';
+    }
+    
+    let importedCount = 0;
+    wordsArray.forEach(item => {
+        liveWordCount++;
+        createLiveWordRowElement(liveWordCount, item.mal, item.arbi, '', true);
+        importedCount++;
+    });
+    
+    if(importedCount > 0) {
+        alert(`🎉 വിജയകരം! പാരഗ്രാഫിൽ നിന്ന് ആവർത്തനമില്ലാത്ത ${importedCount} പുതിയ വാക്കുകൾ ലിസ്റ്റിലേക്ക് ചേർത്തു.`);
+        document.getElementById('bulkWordInput').value = "";
+    }
+}
+
+function loadQuizToEdit(index) {
+    let item = quizMemory[index];
+    document.getElementById('editingQuizIndex').value = index;
+    document.getElementById('quizFormTitle').innerText = `🎙️ ചോദ്യം നമ്പർ ${index + 1} തിരുത്തുക / ശബ്ദം നൽകുക:`;
+    
+    document.getElementById('text_q').value = item.qText || "";
+    document.getElementById('text_correct').value = item.correctText || "";
+    document.getElementById('text_wrong1').value = item.wrong1Text || "";
+    document.getElementById('text_wrong2').value = item.wrong2Text || "";
+    document.getElementById('btnSaveQuiz').innerText = "💾 ഈ ചോദ്യത്തിലെ മാറ്റങ്ങൾ സേവ് ചെയ്യുക";
+    
+    ['q', 'correct', 'wrong1', 'wrong2'].forEach(t => {
+        recordedBlobs[t] = null;
+        document.getElementById('playback_' + t).style.display = 'none';
+        document.getElementById('status_' + t).innerText = "";
+    });
+    
+    document.getElementById('quizFormTitle').scrollIntoView({ behavior: 'smooth' });
+}
+
+function addQuizToMemory() { 
+    let qText = document.getElementById('text_q').value.trim();
+    let correctText = document.getElementById('text_correct').value.trim();
+    let wrong1Text = document.getElementById('text_wrong1').value.trim();
+    let wrong2Text = document.getElementById('text_wrong2').value.trim();
+    let editIdx = document.getElementById('editingQuizIndex').value;
+    
+    if(!qText || !correctText || !wrong1Text || !wrong2Text) return alert("ചോദ്യങ്ങളും ഉത്തരങ്ങളും എഴുതുക!");
+    
+    if(editIdx !== "") {
+        let idx = parseInt(editIdx);
+        quizMemory[idx].qText = qText;
+        quizMemory[idx].correctText = correctText;
+        quizMemory[idx].wrong1Text = wrong1Text;
+        quizMemory[idx].wrong2Text = wrong2Text;
+        quizMemory[idx].isNew = true;
+        
+        if(!quizMemory[idx].blobs) quizMemory[idx].blobs = {};
+        ['q', 'correct', 'wrong1', 'wrong2'].forEach(t => {
+            if(recordedBlobs[t]) {
+                quizMemory[idx].blobs[t] = recordedBlobs[t];
+            }
+        });
+        alert("🎯 ചോദ്യം വിജയകരമായി പുതുക്കി!");
+    } else {
+        quizMemory.push({ 
+            isNew: true, 
+            qText: qText, 
+            correctText: correctText, 
+            wrong1Text: wrong1Text, 
+            wrong2Text: wrong2Text, 
+            blobs: { q: recordedBlobs.q, correct: recordedBlobs.correct, wrong1: recordedBlobs.wrong1, wrong2: recordedBlobs.wrong2 },
+            qSrc: "", correctSrc: "", wrong1Src: "", wrong2Src: ""
+        }); 
+        alert("🎯 ചോദ്യം ലിസ്റ്റിലേക്ക് മാറ്റി!"); 
+    }
+    clearQuizForm();
+    renderExistingQuizList(); 
+}
+
+function clearQuizForm() {
+    document.getElementById('editingQuizIndex').value = "";
+    document.getElementById('quizFormTitle').innerText = "🆕 പുതിയ ക്വിസ് ചോദ്യം ചേർക്കുക:";
+    document.getElementById('btnSaveQuiz').innerText = "➕ ഈ ചോദ്യം ലിസ്റ്റിലേക്ക് മാറ്റുക";
+    ['q', 'correct', 'wrong1', 'wrong2'].forEach(type => { 
+        recordedBlobs[type] = null; 
+        document.getElementById('text_' + type).value = ""; 
+        document.getElementById('playback_' + type).style.display = 'none'; 
+        document.getElementById('status_' + type).innerText = ""; 
+    });
+}
+
+function renderLiveWordsList() {
+    let container = document.getElementById('liveWordsContainer'); container.innerHTML = '';
+    liveWordsMemory.forEach((w, index) => {
+        liveWordCount++; 
+        if (w.writingPaths) {
+            liveHandwritingMemory[liveWordCount] = w.writingPaths;
+        }
+        createLiveWordRowElement(liveWordCount, w.mal, w.arbiText, w.audio, false, !!w.hidden);
+    });
+}
+
+function addNewLiveWordRow() { liveWordCount++; createLiveWordRowElement(liveWordCount, '', '', '', true); }
+
+function createLiveWordRowElement(rowId, malVal='', arbiVal='', audioName='', isNewItem=true, hiddenItem=false) {
+    let container = document.getElementById('liveWordsContainer'); let div = document.createElement('div');
+    div.className = 'word-card-live' + (hiddenItem ? ' hidden-page' : ''); div.id = `live_row_${rowId}`; div.setAttribute('data-isnew', isNewItem ? 'true' : 'false'); div.setAttribute('data-hidden', hiddenItem ? 'true' : 'false');
+    
+    let hwText = liveHandwritingMemory[rowId] ? `📝 ഹാൻഡ്‌റൈറ്റിംഗ് റെക്കോർഡ് ചെയ്തു (${liveHandwritingMemory[rowId].length} Lines)` : '';
+
+    div.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+            <span style="font-size:12px; font-weight:bold; color:#2c3e50;">🔤 വാക്ക് റോ #${rowId}</span>
+            <div><button type="button" class="btn-action" style="padding:3px 6px;font-size:11px;" onclick="toggleLiveWordHidden(${rowId})">${hiddenItem ? '🔓 Unhide' : '👁️ Hide'}</button><button type="button" class="btn-danger" style="padding:3px 6px; font-size:11px;" onclick="removeLiveWordRowElement(${rowId})">🗑️</button></div>
+        </div>
+        <div class="grid-2">
+            <div><label style="font-size:11px;">മലയാളം:</label><input type="text" id="live_mal_${rowId}" value="${escHtml(malVal)}" oninput="handleLiveAutoConvert(${rowId})"></div>
+            <div><label style="font-size:11px;">അറബി മലയാളം:</label><input type="text" id="live_arbi_${rowId}" class="arabic-input" value="${escHtml(arbiVal)}"></div>
+        </div>
+        <div style="margin: 5px 0;">
+            <button type="button" class="btn-purple" style="padding: 6px; font-size: 12px; margin: 0;" onclick="openQuizModal('${rowId}')">✍️ ഈ വാക്കിന് ഹാൻഡ്‌റൈറ്റിംഗ് റെക്കോർഡ് ചെയ്യുക</button>
+            <div id="live_hw_status_${rowId}" style="font-size:11px; color:#9b59b6; font-weight:bold; margin-top:2px;">${hwText}</div>
+        </div>
+        <div class="audio-controls-live">
+            <button type="button" class="mic-btn-live" id="live_mic_${rowId}" onclick="toggleLiveMic(${rowId})"><i class="fa-solid fa-microphone"></i></button>
+            <button type="button" class="btn-blue live-btn-action" id="live_prev_${rowId}" onclick="previewLiveTempAudio(${rowId})">▶️</button>
+            <button type="button" class="btn-green live-btn-action" id="live_conf_${rowId}" onclick="confirmLiveAudioToServer(${rowId})">✅ OK</button>
+            <span id="live_status_${rowId}" style="font-size:11px; font-weight:bold; color:${audioName ? '#27ae60':'#7f8c8d'};" data-saved-audio="${audioName}">${audioName ? '💼 ശബ്ദം ഭദ്രമാണ്' : '❌ റെക്കോർഡ് ചെയ്തിട്ടില്ല'}</span>
+        </div>`;
+    container.appendChild(div);
+}
+
+function removeLiveWordRowElement(id) { if(confirm("ഒഴിവാക്കണോ?")) { document.getElementById(`live_row_${id}`).remove(); if(liveHandwritingMemory[id]) delete liveHandwritingMemory[id]; } }
+
+function toggleLiveWordHidden(rowId) {
+    let row = document.getElementById(`live_row_${rowId}`); if(!row) return;
+    let hidden = row.getAttribute('data-hidden') !== 'true';
+    row.setAttribute('data-hidden', hidden ? 'true' : 'false');
+    row.classList.toggle('hidden-page', hidden);
+    let btn = row.querySelector('.btn-action'); if(btn) btn.textContent = hidden ? '🔓 Unhide' : '👁️ Hide';
+}
+
+function handleLiveAutoConvert(id) { let mal = document.getElementById(`live_mal_${id}`).value; document.getElementById(`live_arbi_${id}`).value = convertMalayalamToArbi(mal); }
+
+function toggleLiveMic(id) {
+    let btn = document.getElementById(`live_mic_${id}`); let status = document.getElementById(`live_status_${id}`);
+    let prev = document.getElementById(`live_prev_${id}`); let conf = document.getElementById(`live_conf_${id}`);
+    if (liveMediaRecorders[id] && liveMediaRecorders[id].state === "recording") {
+        liveMediaRecorders[id].stop(); btn.classList.remove('recording'); btn.innerHTML = '<i class="fa-solid fa-microphone"></i>';
+    } else {
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+            liveMediaRecorders[id] = new MediaRecorder(stream); let chunks = [];
+            liveMediaRecorders[id].ondataavailable = e => chunks.push(e.data);
+            liveMediaRecorders[id].onstop = () => {
+                tempLiveAudioBlobs[id] = new Blob(chunks, { type: 'audio/mp3' }); status.innerText = "⏳ കൺഫേം ചെയ്യൂ";
+                prev.style.display = "inline-block"; conf.style.display = "inline-block";
+            };
+            liveMediaRecorders[id].start(); btn.classList.add('recording'); btn.innerHTML = '<i class="fa-solid fa-stop"></i>';
+            status.innerText = "🔴 റെക്കോർഡിങ്..."; prev.style.display = "none"; conf.style.display = "none";
+        }).catch(() => alert("മൈക്ക് ലഭ്യമാക്കൂ!"));
+    }
+}
+
+function previewLiveTempAudio(id) { if(tempLiveAudioBlobs[id]) { new Audio(URL.createObjectURL(tempLiveAudioBlobs[id])).play(); } }
+
+async function confirmLiveAudioToServer(id) {
+    let token = document.getElementById('ghToken').value.trim(); if(!token) return alert("GitHub ടോക്കൺ നൽകുക!");
+    let status = document.getElementById(`live_status_${id}`);
+    status.innerText = "⏳ അപ്‌ലോഡ് ചെയ്യുന്നു...";
+    let audioName = `audio_live_${Date.now()}_r${id}.mp3`;
+    try {
+        await uploadToGitHubAPI(`data/${audioName}`, tempLiveAudioBlobs[id], token);
+        status.innerText = "✅ അപ്‌ലോഡ് ആയി!"; status.style.color = "#27ae60"; status.setAttribute('data-saved-audio', `data/${audioName}`);
+        document.getElementById('live_prev_'+id).style.display="none"; document.getElementById('live_conf_'+id).style.display="none";
+    } catch(e) { status.innerText = "❌ പരാജയം!"; }
+}
+
+function renderReadingLessonsList() {
+    let listContainer = document.getElementById('existingReadingLessonsList'); listContainer.innerHTML = '';
+    if(readingPracticeMemory.length === 0) {
+        listContainer.innerHTML = '<p style="color:#999; text-align:center; margin:0;">പാഠങ്ങൾ ഒന്നും ചേർത്തിട്ടില്ല.</p>'; return;
+    }
+    readingPracticeMemory.forEach((lesson, index) => {
+        let div = document.createElement('div'); div.className = 'manage-item' + (lesson.hidden ? ' hidden-page' : '');
+        div.innerHTML = `<span>📖 ${lesson.title} (${lesson.lang === 'ml-IN' ? 'Malayalam':'Arabic'})</span>
+          <div style="display:flex;gap:3px"><button class="btn-action" onclick="toggleReadingHidden(${index})">${lesson.hidden ? '🔓 Unhide' : '👁️ Hide'}</button><button class="btn-danger" onclick="deleteReadingLesson(${index})">🗑️</button></div>`;
+        listContainer.appendChild(div);
+    });
+}
+function toggleReadingHidden(index) { readingPracticeMemory[index].hidden = !readingPracticeMemory[index].hidden; renderReadingLessonsList(); }
+
+function addReadingLessonToMemory() {
+    let title = document.getElementById('readLessonTitle').value.trim();
+    let text = document.getElementById('readLessonFullText').value.trim();
+    let lang = document.getElementById('readLangSelect').value;
+    if(!title || !text) return alert("പാഠത്തിന്റെ പേരും ടെക്സ്റ്റും നിർബന്ധമായും എഴുതുക!");
+    readingPracticeMemory.push({ title: title, text: text, lang: lang });
+    alert("🎯 വായനാ പാഠം വിജയകരമായി ലിസ്റ്റിലേക്ക് ചേർത്തു!");
+    document.getElementById('readLessonTitle').value = '';
+    document.getElementById('readLessonFullText').value = '';
+    renderReadingLessonsList();
+}
+
+function deleteReadingLesson(index) {
+    if(confirm("ഈ വായനാ പാഠം ഒഴിവാക്കണോ?")) {
+        readingPracticeMemory.splice(index, 1);
+        renderReadingLessonsList();
+    }
+}
+
+function startRecordingPoint() {
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+        let options = { mimeType: 'audio/webm' }; if (MediaRecorder.isTypeSupported('audio/mp4')) options = { mimeType: 'audio/mp4' };
+        mediaRecorder = new MediaRecorder(stream, options); mediaRecorder.start(); audioChunks = [];
+        mediaRecorder.ondataavailable = event => audioChunks.push(event.data);
+        mediaRecorder.onstop = () => {
+            const audioBlob = new Blob(audioChunks, { type: options.mimeType }); recordedBlobs.point = audioBlob;
+            let playback = document.getElementById('playback_point'); playback.src = URL.createObjectURL(audioBlob); playback.style.display = 'block';
+        };
+        document.getElementById('startBtn_point').style.display = 'none'; document.getElementById('stopBtn_point').style.display = 'block'; document.getElementById('status_point').innerText = "🔴 റെക്കോർഡ് ചെയ്യുന്നു...";
+    }).catch(() => alert("മൈക്ക് പെർമിഷൻ നൽകുക!"));
+}
+
+function stopRecordingPoint() { mediaRecorder.stop(); document.getElementById('startBtn_point').style.display = 'block'; document.getElementById('stopBtn_point').style.display = 'none'; document.getElementById('status_point').innerText = "✅ റെക്കോർഡിംഗ് കഴിഞ്ഞു."; }
+
+function addPointToMemory() {
+    let text = document.getElementById('pointDescription').value.trim();
+    if(!text) return alert("പോയിന്റ് വിവരണം ടൈപ്പ് ചെയ്യുക!");
+    if(!recordedBlobs.point) return alert("ഈ പോയിന്റിന് വോയ്സ് റെക്കോർഡ് ചെയ്യുക!");
+    
+    pointsMemory.push({ isNew: true, text: text, blob: recordedBlobs.point });
+    alert("🎯 പോയിന്റ് ലിസ്റ്റിലേക്ക് മാറ്റി!");
+    
+    document.getElementById('pointDescription').value = "";
+    document.getElementById('playback_point').style.display = 'none';
+    document.getElementById('status_point').innerText = "";
+    recordedBlobs.point = null;
+    renderPointsList();
+}
+
+function renderPointsList() {
+    let container = document.getElementById('existingPointsList'); container.innerHTML = '';
+    if(pointsMemory.length === 0) { container.innerHTML = '<p style="color:#999; text-align:center; margin:0;">പോയിന്റുകൾ ഒന്നും ലഭ്യമല്ല.</p>'; return; }
+    pointsMemory.forEach((p, idx) => {
+        let div = document.createElement('div'); div.className = 'manage-item' + (p.hidden ? ' hidden-page' : '');
+        let preview = (p.text || '').substring(0, 30) + ((p.text || '').length > 30 ? '...' : '');
+        div.innerHTML = `<span>📌 ${preview}</span><div style="display:flex;gap:3px"><button class="btn-action" onclick="togglePointHidden(${idx})">${p.hidden ? '🔓 Unhide' : '👁️ Hide'}</button><button class="btn-danger" onclick="deletePoint(${idx})">🗑️</button></div>`;
+        container.appendChild(div);
+    });
+    document.getElementById('pointsCountBadge').innerText = `ആകെ: ${pointsMemory.length}`;
+}
+function togglePointHidden(index) { pointsMemory[index].hidden = !pointsMemory[index].hidden; renderPointsList(); }
+
+function deletePoint(index) {
+    if(confirm("ഈ പോയിന്റ് ഒഴിവാക്കണോ?")) {
+        pointsMemory.splice(index, 1);
+        renderPointsList();
+    }
+}
+
+function blobToBase64(blob) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onloadend = () => resolve(reader.result.split(',')[1]); reader.onerror = reject; reader.readAsDataURL(blob); }); } 
+
+async function uploadToGitHubAPI(path, blobData, token) { 
+    const url = `https://api.github.com/repos/${GH_USER}/${GH_REPO}/contents/${path}`; const base64Content = await blobToBase64(blobData); let sha = null; 
+    try { let checkRes = await fetch(url, { headers: { "Authorization": `token ${token}` } }); if(checkRes.ok) { let checkData = await checkRes.json(); sha = checkData.sha; } } catch(e) {} 
+    let bodyObj = { message: `Admin Multi-Update: ${path}`, content: base64Content, branch: GH_BRANCH }; if(sha) bodyObj.sha = sha; 
+    let res = await fetch(url, { method: "PUT", headers: { "Authorization": `token ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(bodyObj) }); 
+    if(!res.ok) { let errText = await res.text(); throw new Error(`GitHub Upload Failed: ${errText}`); } 
+} 
+
+async function publishToGitHubDirectly() { 
+    if(dataLoadFailed) return alert("പഴയ ഡാറ്റ ലോഡ് ആയിട്ടില്ല. പഴയ ഡാറ്റ മായാതിരിക്കാൻ പബ്ലിഷ് തടഞ്ഞിരിക്കുന്നു. പേജ് റീഫ്രഷ് ചെയ്ത് വീണ്ടും ശ്രമിക്കുക.");
+    let token = document.getElementById('ghToken').value.trim(); if(!token) return alert("താങ്കളുടെ GitHub ടോക്കൺ നൽകുക!"); 
+    const overlay = document.getElementById('loadingOverlay'); overlay.style.display = 'flex'; 
+
+    let infoObj = { 
+        class: document.getElementById('globalClass').value.trim(), 
+        subject: document.getElementById('globalSubject').value.trim(), 
+        part: document.getElementById('globalPart').value.trim(), 
+        chapter: document.getElementById('globalChapter').value.trim(), 
+        lessonName: document.getElementById('globalLessonName').value.trim(), 
+        youtubeLink: document.getElementById('globalYoutubeLink').value.trim(),
+          lessonVideos: parseLessonVideos() 
+    }; 
+
+    try { 
+        document.getElementById('loadText').innerText = "📝 മദ്രസ ലിസ്റ്റ് GitHub-ലേക്ക് അപ്ഡേറ്റ് ചെയ്യുന്നു..."; 
+        let masterBlob = new Blob([JSON.stringify(masterSchoolData, null, 2)], {type: "application/json"}); 
+        await uploadToGitHubAPI("data/master_list.json", masterBlob, token);
+        let visibilityBlob = new Blob([JSON.stringify(visibilityData, null, 2)], {type: "application/json"});
+        await uploadToGitHubAPI("data/visibility.json", visibilityBlob, token); 
+
+        let pagesJsonArray = []; 
+        for(let p = 0; p < allPagesMemory.length; p++) { 
+            let pageItem = allPagesMemory[p]; let zipImgName = ""; 
+            if(pageItem.isNewPage) { 
+                zipImgName = `page_${Date.now()}_${p}_image.jpg`; document.getElementById('loadText').innerText = `📸 പുതിയ പേജ് ${p + 1} ചിത്രം അപ്‌ലോഡ് ചെയ്യുന്നു...`; 
+                await uploadToGitHubAPI(`data/${zipImgName}`, pageItem.imageFile, token); 
+            } else { zipImgName = pageItem.image.split('/').pop().split('?')[0]; } 
+            let updatedZones = []; 
+            for(let z = 0; z < pageItem.zones.length; z++) { 
+                let zoneItem = pageItem.zones[z]; let zipAudioName = ""; 
+                if(zoneItem.localAudioIndex !== undefined && pageItem.audioBlobs && pageItem.audioBlobs[zoneItem.localAudioIndex]) { 
+                    zipAudioName = `audio_${Date.now()}_p${p}_z${z}.mp3`; document.getElementById('loadText').innerText = `🎙️ പേജ് ${p + 1} - ഓഡിയോ ${z + 1} അപ്‌ലോഡ് ചെയ്യുന്നു...`; 
+                    await uploadToGitHubAPI(`data/${zipAudioName}`, pageItem.audioBlobs[zoneItem.localAudioIndex], token); 
+                } else { zipAudioName = zoneItem.audioSrc ? zoneItem.audioSrc.split('/').pop().split('?')[0] : ""; } 
+                updatedZones.push({ coords: zoneItem.coords, text: zoneItem.text || "", audioSrc: zipAudioName ? `data/${zipAudioName}` : "", writingPaths: zoneItem.writingPaths || null, linePaths: zoneItem.linePaths || null }); 
+            } 
+            pagesJsonArray.push({ image: `data/${zipImgName}`, lesson: pageItem.lesson || 1, zones: updatedZones, readingPaths: pageItem.readingPaths || null, hidden: pageItem.hidden ? true : false }); 
+        } 
+        document.getElementById('loadText').innerText = "📖 പാഠപുസ്തക വിവരങ്ങൾ അപ്ഡേറ്റ് ചെയ്യുന്നു..."; 
+        let bookBlob = new Blob([JSON.stringify({ version: Date.now(), globalInfo: infoObj, pages: pagesJsonArray }, null, 2)], {type: "application/json"}); 
+        await uploadToGitHubAPI("data/data_book.json", bookBlob, token); 
+
+        let quizJsonArray = []; 
+        for(let i = 0; i < quizMemory.length; i++) { 
+            let item = quizMemory[i]; 
+            let audioUrls = { q: item.qSrc || "", correct: item.correctSrc || "", wrong1: item.wrong1Src || "", wrong2: item.wrong2Src || "" }; 
+            
+            if(item.isNew && item.blobs) { 
+                document.getElementById('loadText').innerText = `🎙️ ക്വിസ്സ് ചോദ്യം ${i + 1} ഓഡിയോകൾ അപ്‌ലോഡ് ചെയ്യുന്നു...`; 
+                let types = ['q', 'correct', 'wrong1', 'wrong2']; 
+                for(let t of types) { 
+                    if(item.blobs[t]) {
+                        let ext = item.blobs[t].type && item.blobs[t].type.includes("mp4") ? "mp4" : "webm"; 
+                        let fileName = `quiz_${Date.now()}_q${i}_${t}.${ext}`; 
+                        await uploadToGitHubAPI(`data/${fileName}`, item.blobs[t], token); 
+                        audioUrls[t] = `data/${fileName}`; 
+                    }
+                } 
+            } 
+            quizJsonArray.push({ qText: item.qText, correctText: item.correctText, wrong1Text: item.wrong1Text, wrong2Text: item.wrong2Text, qSrc: audioUrls.q, correctSrc: audioUrls.correct, wrong1Src: audioUrls.wrong1, wrong2Src: audioUrls.wrong2, hidden: !!item.hidden }); 
+        }
+        
+        document.getElementById('loadText').innerText = "📝 ക്വിസ്സ് ചോദ്യങ്ങൾ അപ്ഡേറ്റ് ചെയ്യുന്നു...";
+        let finalQuizBlob = new Blob([JSON.stringify({ version: Date.now(), quizInfo: infoObj, questions: quizJsonArray }, null, 2)], {type: "application/json"});
+        await uploadToGitHubAPI("data/quiz_data.json", finalQuizBlob, token);
+
+        document.getElementById('loadText').innerText = "⚙️ വേർഡ് ആപ്പ് ലൈവ് ഡാറ്റ അപ്ഡേറ്റ് ചെയ്യുന്നു...";
+        let liveWordsArray = [];
+        let rows = document.querySelectorAll('.word-card-live');
+        rows.forEach(row => {
+            let id = row.id.replace('live_row_', '');
+            let mal = document.getElementById(`live_mal_${id}`).value.trim();
+            let arbi = document.getElementById(`live_arbi_${id}`).value.trim();
+            let statusSpan = document.getElementById(`live_status_${id}`);
+            let savedAudio = statusSpan ? statusSpan.getAttribute('data-saved-audio') : "";
+            if(mal) {
+                liveWordsArray.push({
+                    mal: mal,
+                    arbiText: arbi,
+                    audio: savedAudio || "",
+                    writingPaths: liveHandwritingMemory[id] || null,
+                    hidden: row.getAttribute('data-hidden') === 'true'
+                });
+            }
+        });
+        let wordBlob = new Blob([JSON.stringify({ version: Date.now(), words: liveWordsArray }, null, 2)], {type: "application/json"});
+        await uploadToGitHubAPI("data/data.json", wordBlob, token);
+
+        document.getElementById('loadText').innerText = "🎤 റീഡിങ് പാഠങ്ങൾ അപ്ഡേറ്റ് ചെയ്യുന്നു...";
+        let readingBlob = new Blob([JSON.stringify({ version: Date.now(), lessons: readingPracticeMemory }, null, 2)], {type: "application/json"});
+        await uploadToGitHubAPI("data/data_reading.json", readingBlob, token);
+
+        document.getElementById('loadText').innerText = "📌 പ്രധാന പോയിന്റുകൾ അപ്ഡേറ്റ് ചെയ്യുന്നു...";
+        let pointsJsonArray = [];
+        for(let k = 0; k < pointsMemory.length; k++) {
+            let pItem = pointsMemory[k];
+            let pointAudioName = "";
+            if(pItem.isNew && pItem.blob) {
+                let ext = pItem.blob.type.includes("mp4") ? "mp4" : "webm";
+                pointAudioName = `point_${Date.now()}_${k}.${ext}`;
+                await uploadToGitHubAPI(`data/${pointAudioName}`, pItem.blob, token);
+            } else {
+                pointAudioName = pItem.audio ? pItem.audio.split('/').pop().split('?')[0] : "";
+            }
+            pointsJsonArray.push({
+                text: pItem.text,
+                hidden: !!pItem.hidden,
+                audio: pointAudioName ? `data/${pointAudioName}` : ""
+            });
+        }
+        let pointsBlob = new Blob([JSON.stringify({ version: Date.now(), points: pointsJsonArray }, null, 2)], {type: "application/json"});
+        await uploadToGitHubAPI("data/data_points.json", pointsBlob, token);
+
+        document.getElementById('totalStatusText').innerText = "🎉 എല്ലാം വിജയകരമായി GitHub-ലേക്ക് സേവ് ചെയ്തിരിക്കുന്നു!";
+        alert("🚀 അഭിനന്ദനങ്ങൾ! എല്ലാ ഡാറ്റയും (യൂട്യൂബ് ലിങ്ക് ഉൾപ്പെടെ) ഒരൊറ്റ ക്ലിക്കിൽ ഗിറ്റ്ഹബ്ബിലേക്ക് അപ്‌ലോഡ് ആയിട്ടുണ്ട്.");
+        loadOldDataFromGitHub();
+    } catch(err) {
+        alert("⚠️ അപ്‌ലോഡിങ് പരാജയപ്പെട്ടു: " + err.message);
+        document.getElementById('totalStatusText').innerText = "❌ പരാജയപ്പെട്ടു!";
+    } finally {
+        overlay.style.display = 'none';
+    }
+}
+
+/* =====================================================================
+   കരിക്കുലം ലെയർ: ക്ലാസ്സ് → വിഷയം → ചാപ്റ്റർ, പ്രമോഷൻ, ടൈംടേബിൾ, ലോക്ക്/അൺലോക്ക്
+   (മുകളിലെ പഴയ ഫംഗ്ഷനുകളിൽ ചിലത് ഇവിടെ പുതിയ രൂപത്തിൽ മാറ്റി നിർവചിച്ചിരിക്കുന്നു)
+   ===================================================================== */
+let curriculum = { classes: [], students: {} };
+let currentClassId = null, currentSubjectId = null, currentChapterId = null, lastTab = 'book';
+let chapterStore = {}, deletedChapterIds = [], origCurrSnap = null, origAggSnap = null;
+const DEFAULT_SAVE_PAGE_TEXT = document.getElementById('btnSavePageFinal').innerText;
+const STATUS_LABELS = { unlocked: '🔓 Unlocked', pending: '⏳ Pending', locked: '🔒 Locked' };
+
+function uid(p) { return p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+function escHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function snap(obj) { if (!obj) return null; let c = Object.assign({}, obj); delete c.version; return JSON.stringify(c); }
+function emptyChapterStore(persisted) {
+    return { info: { lessonName: '', youtubeLink: '', lessonVideos: [] }, pages: [], quiz: [], words: [], reading: [], points: [], workPdf: '', persisted: !!persisted,
+        orig: { book: null, quiz: null, words: null, reading: null, points: null, work: null } };
+}
+async function readJsonFile(path) { let r = await ghFetch(path + '?t=' + Date.now()); return r.ok ? await r.json() : null; }
+
+async function loadChapterStore(base, keepOrig) {
+    let st = emptyChapterStore(keepOrig);
+    let names = ['data_book.json', 'quiz_data.json', 'data.json', 'data_reading.json', 'data_points.json', 'work_pdf.json'];
+    let [book, quiz, words, reading, points, work] = await Promise.all(names.map(n => readJsonFile(base + n)));
+    if (book) {
+        let gi = book.globalInfo || {};
+        st.globalInfoRaw = gi;
+        st.info = { lessonName: gi.lessonName || '', youtubeLink: gi.youtubeLink || '', lessonVideos: gi.lessonVideos || [] };
+        if (Array.isArray(book.pages)) st.pages = book.pages.map(p => ({ ...p, isNewPage: false }));
+    }
+    if (quiz && Array.isArray(quiz.questions)) st.quiz = quiz.questions.map(q => ({ ...q, isNew: false }));
+    if (words && Array.isArray(words.words)) st.words = words.words.map(w => ({ ...w, isNew: false, hidden: !!(w.hidden || w.isHidden) }));
+    if (reading && Array.isArray(reading.lessons)) st.reading = reading.lessons;
+    if (points && Array.isArray(points.points)) st.points = points.points.map(p => ({ ...p, isNew: false }));
+    if (work && work.pdf) st.workPdf = work.pdf;
+    if (keepOrig) st.orig = { book: snap(book), quiz: snap(quiz), words: snap(words), reading: snap(reading), points: snap(points), work: snap(work) };
+    return st;
+}
+
+/* ---------- ലുക്കപ്പ് ---------- */
+function getClass(id) { return curriculum.classes.find(c => c.id === id) || null; }
+function getSubject(cls, id) { return cls ? (cls.subjects.find(s => s.id === id) || null) : null; }
+function getChapterRef(id) {
+    for (let cls of curriculum.classes) for (let sub of cls.subjects) for (let ch of sub.chapters) if (ch.id === id) return { cls, sub, ch };
+    return null;
+}
+function normClass(c) {
+    c.subjects = Array.isArray(c.subjects) ? c.subjects : [];
+    c.subjects.forEach(s => { s.chapters = Array.isArray(s.chapters) ? s.chapters : []; });
+    c.timetable = Array.isArray(c.timetable) ? c.timetable : [];
+    let all = [];
+    c.subjects.forEach(s => s.chapters.forEach(ch => all.push(ch.id)));
+    c.timetable = c.timetable.filter(id => all.includes(id));
+    all.forEach(id => { if (!c.timetable.includes(id)) c.timetable.push(id); });
+    return c;
+}
+
+/* ---------- ചാപ്റ്റർ എഡിറ്റർ ↔ സ്റ്റോർ ---------- */
+function captureLiveWords() {
+    let out = [];
+    document.querySelectorAll('.word-card-live').forEach(row => {
+        let id = row.id.replace('live_row_', '');
+        let malEl = document.getElementById(`live_mal_${id}`); if (!malEl) return;
+        let mal = malEl.value.trim();
+        let arbi = document.getElementById(`live_arbi_${id}`).value.trim();
+        let statusSpan = document.getElementById(`live_status_${id}`);
+        let savedAudio = statusSpan ? statusSpan.getAttribute('data-saved-audio') : '';
+        if (mal) out.push({ mal: mal, arbiText: arbi, audio: savedAudio || '', writingPaths: liveHandwritingMemory[id] || null, hidden: row.getAttribute('data-hidden') === 'true' });
+    });
+    return out;
+}
+function saveCurrentChapterToStore() {
+    if (!currentChapterId || !chapterStore[currentChapterId]) return;
+    let st = chapterStore[currentChapterId];
+    st.pages = allPagesMemory; st.quiz = quizMemory; st.reading = readingPracticeMemory; st.points = pointsMemory;
+    st.words = captureLiveWords();
+    st.info = {
+        lessonName: document.getElementById('globalLessonName').value.trim(),
+        youtubeLink: document.getElementById('globalYoutubeLink').value.trim(),
+        lessonVideos: parseLessonVideos()
+    };
+}
+function resetChapterEditors() {
+    editingPageIndex = null; currentZones = []; currentAudioBlobs = []; selectedImageFile = null; readingPaths = []; savedQuizPathsForZone = null; workPDFFile = null;
+    ['imageUploader', 'workPdfUpload'].forEach(id => { let el = document.getElementById(id); if (el) el.value = ''; });
+    let el = document.getElementById('mappingSection'); if (el) el.style.display = 'none';
+    el = document.getElementById('zoneCount'); if (el) el.innerText = '(0 വാക്കുകൾ ചേർത്തു)';
+    el = document.getElementById('zoneEditContainer'); if (el) el.style.display = 'none';
+    el = document.getElementById('btnSavePageFinal'); if (el) el.innerText = DEFAULT_SAVE_PAGE_TEXT;
+    clearReadingDrawBoard(); clearQuizForm();
+}
+function applyChapterToUI(id) {
+    let st = chapterStore[id], ref = getChapterRef(id);
+    allPagesMemory = st.pages; quizMemory = st.quiz; readingPracticeMemory = st.reading; pointsMemory = st.points; liveWordsMemory = st.words;
+    workPDFUrl = st.workPdf || '';
+    resetChapterEditors();
+    document.getElementById('globalChapter').value = ref ? ref.ch.name : '';
+    document.getElementById('globalLessonName').value = st.info.lessonName || '';
+    document.getElementById('globalYoutubeLink').value = st.info.youtubeLink || '';
+    document.getElementById('lessonVideosInput').value = (st.info.lessonVideos || []).map(v => v.lesson + ' | ' + v.link).join('\n');
+    document.getElementById('pdfStatus').innerHTML = st.workPdf ? '📄 ഈ ചാപ്റ്ററിന് വർക്ക്ഷീറ്റ് PDF നിലവിലുണ്ട്' : '';
+    document.getElementById('chapterEditorTitle').innerText = ref ? `${ref.cls.name} › ${ref.sub.name} › ${ref.ch.name}` : '';
+    liveHandwritingMemory = {};
+    document.getElementById('liveWordsContainer').innerHTML = '';
+    if (liveWordsMemory.length === 0) addNewLiveWordRow(); else renderLiveWordsList();
+    document.getElementById('lessonNum').value = 1;
+    renderExistingPagesList(); renderExistingQuizList(); renderReadingLessonsList(); renderPointsList();
+}
+function showEditor(show) {
+    document.getElementById('chapterEditorBox').style.display = show ? 'block' : 'none';
+    document.getElementById('tabContainer').style.display = show ? '' : 'none';
+    if (show) switchTab(lastTab);
+    else ['book', 'quiz', 'liveword', 'reading', 'points'].forEach(t => { document.getElementById('section-' + t).style.display = 'none'; });
+}
+let _origSwitchTab = switchTab;
+switchTab = function (t) { lastTab = t; _origSwitchTab(t); };
+
+function editorBusy() { return editingPageIndex !== null || currentZones.length > 0; }
+function confirmLeaveChapter() {
+    if (currentChapterId && editorBusy()) return confirm('ഈ പേജിന്റെ എഡിറ്റിങ് പൂർത്തിയായിട്ടില്ല. മാറിയാൽ ആ മാറ്റങ്ങൾ നഷ്ടമാകും. തുടരണോ?');
+    return true;
+}
+
+/* ---------- ക്ലാസ്സ് / വിഷയം / ചാപ്റ്റർ ബാറുകൾ ---------- */
+function mkBtn(cls, text, fn, title) {
+    let b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text; b.onclick = fn; if (title) b.title = title; return b;
+}
+function renderClassBar() {
+    let bar = document.getElementById('classBar'); bar.innerHTML = '';
+    curriculum.classes.forEach(c => bar.appendChild(mkBtn('menu-btn' + (c.id === currentClassId ? ' active' : ''), c.name, () => openClass(c.id))));
+    bar.appendChild(mkBtn('menu-btn tool', '➕ ക്ലാസ്സ്', addClass));
+    if (currentClassId) {
+        bar.appendChild(mkBtn('menu-btn tool', '◀', () => moveClass(-1), 'ഇടത്തേക്ക്'));
+        bar.appendChild(mkBtn('menu-btn tool', '▶', () => moveClass(1), 'വലത്തേക്ക്'));
+        bar.appendChild(mkBtn('menu-btn tool', '✏️', renameClass, 'പേര് മാറ്റുക'));
+        bar.appendChild(mkBtn('menu-btn tool', '🗑️', deleteClass, 'ഒഴിവാക്കുക'));
+    }
+}
+function renderSubjectBar() {
+    let bar = document.getElementById('subjectBar'); bar.innerHTML = '';
+    let cls = getClass(currentClassId);
+    document.getElementById('classLabel').innerText = cls ? '— ' + cls.name : '';
+    if (!cls) { bar.innerHTML = '<span style="font-size:12px;color:#999;">ആദ്യം ഒരു ക്ലാസ്സ് ചേർക്കുക/തിരഞ്ഞെടുക്കുക.</span>'; return; }
+    cls.subjects.forEach(s => bar.appendChild(mkBtn('menu-btn subj' + (s.id === currentSubjectId ? ' active' : ''), s.name, () => openSubject(s.id))));
+    bar.appendChild(mkBtn('menu-btn tool', '➕ വിഷയം', addSubject));
+    if (currentSubjectId) {
+        bar.appendChild(mkBtn('menu-btn tool', '✏️', renameSubject, 'പേര് മാറ്റുക'));
+        bar.appendChild(mkBtn('menu-btn tool', '🗑️', deleteSubject, 'ഒഴിവാക്കുക'));
+    }
+}
+function renderChapterBar() {
+    let bar = document.getElementById('chapterBar'); bar.innerHTML = '';
+    let cls = getClass(currentClassId), sub = getSubject(cls, currentSubjectId);
+    document.getElementById('subjectLabel').innerText = sub ? '— ' + sub.name : '';
+    if (!sub) { bar.innerHTML = '<span style="font-size:12px;color:#999;">ഒരു വിഷയം ചേർക്കുക/തിരഞ്ഞെടുക്കുക.</span>'; return; }
+    sub.chapters.forEach((ch, i) => {
+        let b = document.createElement('button'); b.type = 'button';
+        b.className = 'round-chap' + (ch.id === currentChapterId ? ' active' : '') + (ch.hidden ? ' hid' : '');
+        b.title = ch.name; b.onclick = () => openChapter(ch.id);
+        let n = document.createElement('b'); n.textContent = i + 1;
+        let t = document.createElement('span'); t.textContent = ch.name;
+        b.append(n, t); bar.appendChild(b);
+    });
+    let add = document.createElement('button'); add.type = 'button'; add.className = 'round-chap add'; add.textContent = '+'; add.title = 'പുതിയ ചാപ്റ്റർ'; add.onclick = addChapter;
+    bar.appendChild(add);
+}
+function renderAll() {
+    renderClassBar(); renderSubjectBar(); renderChapterBar(); renderTimetable(); renderStatusStudents(); fillStudentClassSelect(); loadStudentManageList();
+}
+
+function openClass(id) {
+    if (!confirmLeaveChapter()) return;
+    saveCurrentChapterToStore();
+    currentClassId = id; let cls = getClass(id);
+    currentSubjectId = cls && cls.subjects[0] ? cls.subjects[0].id : null; currentChapterId = null;
+    showEditor(false); renderAll();
+}
+function openSubject(id) {
+    if (!confirmLeaveChapter()) return;
+    saveCurrentChapterToStore(); currentSubjectId = id; currentChapterId = null; showEditor(false); renderAll();
+}
+function openChapter(id) {
+    if (id === currentChapterId) return;
+    if (!confirmLeaveChapter()) return;
+    saveCurrentChapterToStore();
+    currentChapterId = id;
+    if (!chapterStore[id]) chapterStore[id] = emptyChapterStore(false);
+    applyChapterToUI(id); showEditor(true); renderAll();
+    document.getElementById('chapterEditorBox').scrollIntoView({ behavior: 'smooth' });
+}
+function onChapterNameInput() {
+    let ref = getChapterRef(currentChapterId); if (!ref) return;
+    ref.ch.name = document.getElementById('globalChapter').value;
+    document.getElementById('chapterEditorTitle').innerText = `${ref.cls.name} › ${ref.sub.name} › ${ref.ch.name}`;
+    renderChapterBar(); renderTimetable(); renderStatusList();
+}
+
+/* ---------- ചേർക്കൽ / പേര് മാറ്റൽ / ഒഴിവാക്കൽ ---------- */
+function addClass() {
+    let name = (prompt('പുതിയ ക്ലാസ്സിന്റെ പേര് (ഉദാ: Class 4):') || '').trim(); if (!name) return;
+    let c = { id: uid('cls'), name: name, subjects: [], timetable: [] };
+    curriculum.classes.push(c); openClass(c.id);
+}
+function renameClass() {
+    let c = getClass(currentClassId); if (!c) return;
+    let n = (prompt('ക്ലാസ്സിന്റെ പുതിയ പേര്:', c.name) || '').trim(); if (!n) return;
+    c.name = n; renderAll();
+}
+function moveClass(d) {
+    let i = curriculum.classes.findIndex(c => c.id === currentClassId), j = i + d;
+    if (i < 0 || j < 0 || j >= curriculum.classes.length) return;
+    [curriculum.classes[i], curriculum.classes[j]] = [curriculum.classes[j], curriculum.classes[i]]; renderAll();
+}
+function removeChapterData(chId) {
+    let st = chapterStore[chId];
+    if (st && st.persisted) deletedChapterIds.push(chId);
+    delete chapterStore[chId];
+    curriculum.classes.forEach(c => { c.timetable = c.timetable.filter(x => x !== chId); });
+    Object.values(curriculum.students).forEach(m => Object.values(m).forEach(rec => { if (rec && rec.status) delete rec.status[chId]; }));
+}
+function deleteClass() {
+    let c = getClass(currentClassId); if (!c) return;
+    if (!confirm(`"${c.name}" ക്ലാസ്സും അതിലെ എല്ലാ വിഷയങ്ങളും ചാപ്റ്ററുകളും ഒഴിവാക്കണോ?`)) return;
+    c.subjects.forEach(s => s.chapters.forEach(ch => removeChapterData(ch.id)));
+    curriculum.classes = curriculum.classes.filter(x => x.id !== c.id);
+    Object.values(curriculum.students).forEach(m => Object.values(m).forEach(rec => { if (rec && rec.classId === c.id) { rec.classId = ''; rec.status = {}; } }));
+    currentChapterId = null; currentClassId = curriculum.classes[0] ? curriculum.classes[0].id : null;
+    let nc = getClass(currentClassId); currentSubjectId = nc && nc.subjects[0] ? nc.subjects[0].id : null;
+    showEditor(false); renderAll();
+}
+function addSubject() {
+    let cls = getClass(currentClassId); if (!cls) return alert('ആദ്യം ക്ലാസ്സ് തിരഞ്ഞെടുക്കുക!');
+    let name = (prompt('വിഷയത്തിന്റെ പേര് (ഉദാ: ഫിഖ്ഹ്):') || '').trim(); if (!name) return;
+    let s = { id: uid('sub'), name: name, chapters: [] }; cls.subjects.push(s); openSubject(s.id);
+}
+function renameSubject() {
+    let s = getSubject(getClass(currentClassId), currentSubjectId); if (!s) return;
+    let n = (prompt('വിഷയത്തിന്റെ പുതിയ പേര്:', s.name) || '').trim(); if (!n) return;
+    s.name = n; renderAll();
+}
+function deleteSubject() {
+    let cls = getClass(currentClassId), s = getSubject(cls, currentSubjectId); if (!s) return;
+    if (!confirm(`"${s.name}" വിഷയവും അതിലെ എല്ലാ ചാപ്റ്ററുകളും ഒഴിവാക്കണോ?`)) return;
+    s.chapters.forEach(ch => removeChapterData(ch.id));
+    cls.subjects = cls.subjects.filter(x => x.id !== s.id);
+    currentChapterId = null; currentSubjectId = cls.subjects[0] ? cls.subjects[0].id : null;
+    showEditor(false); renderAll();
+}
+function addChapter() {
+    let cls = getClass(currentClassId), sub = getSubject(cls, currentSubjectId); if (!sub) return alert('ആദ്യം വിഷയം തിരഞ്ഞെടുക്കുക!');
+    let name = (prompt('പുതിയ ചാപ്റ്ററിന്റെ പേര്:', 'Chapter ' + (sub.chapters.length + 1)) || '').trim(); if (!name) return;
+    let ch = { id: uid('ch'), name: name, hidden: false };
+    sub.chapters.push(ch); cls.timetable.push(ch.id); chapterStore[ch.id] = emptyChapterStore(false);
+    openChapter(ch.id);
+}
+function toggleChapterHidden() {
+    let ref = getChapterRef(currentChapterId); if (!ref) return;
+    ref.ch.hidden = !ref.ch.hidden; renderChapterBar(); alert(ref.ch.hidden ? 'ഈ ചാപ്റ്റർ കുട്ടികൾക്ക് കാണില്ല (Hidden).' : 'ഈ ചാപ്റ്റർ കുട്ടികൾക്ക് കാണാം.');
+}
+function deleteCurrentChapter() {
+    let ref = getChapterRef(currentChapterId); if (!ref) return;
+    if (!confirm(`"${ref.ch.name}" ചാപ്റ്റർ ഒഴിവാക്കണോ? ഇത് തിരികെ എടുക്കാൻ കഴിയില്ല.`)) return;
+    let id = currentChapterId; currentChapterId = null;
+    ref.sub.chapters = ref.sub.chapters.filter(c => c.id !== id); removeChapterData(id);
+    showEditor(false); renderAll();
+}
+
+/* ---------- മദ്രസ & കുട്ടികൾ ---------- */
+function studentRec(m, s) { return (curriculum.students[m] || {})[s] || null; }
+function setStudentRec(m, s, rec) { if (!curriculum.students[m]) curriculum.students[m] = {}; curriculum.students[m][s] = rec; }
+function makeRec(classId) {
+    let cls = getClass(classId), status = {};
+    if (cls) cls.timetable.forEach((id, i) => { status[id] = i === 0 ? 'unlocked' : 'locked'; });
+    return { classId: classId || '', status: status };
+}
+function fillStudentClassSelect() {
+    let sel = document.getElementById('studentClassSelect'); let prev = sel.value; sel.innerHTML = '';
+    curriculum.classes.forEach(c => { let o = document.createElement('option'); o.value = c.id; o.textContent = c.name; sel.appendChild(o); });
+    if (prev && getClass(prev)) sel.value = prev; else if (currentClassId) sel.value = currentClassId;
+}
+function onMadrasaChange() { loadStudentManageList(); renderStatusStudents(); }
+
+function loadStudentManageList() {
+    let container = document.getElementById('studentManageList'); container.innerHTML = '';
+    let madrasa = document.getElementById('madrasaSelect').value; if (!madrasa || !masterSchoolData[madrasa]) return;
+    masterSchoolData[madrasa].sort().forEach(student => {
+        let hidden = !!(visibilityData.students[madrasa] && visibilityData.students[madrasa][student]);
+        let rec = studentRec(madrasa, student);
+        let div = document.createElement('div'); div.className = 'std-row' + (hidden ? ' hidden-page' : '');
+        let label = document.createElement('span'); label.textContent = (hidden ? '🙈 ' : '👤 ') + student; label.style.flex = '1 1 120px';
+        let sel = document.createElement('select');
+        let o0 = document.createElement('option'); o0.value = ''; o0.textContent = '— ക്ലാസ്സ് —'; sel.appendChild(o0);
+        curriculum.classes.forEach(c => { let o = document.createElement('option'); o.value = c.id; o.textContent = c.name; sel.appendChild(o); });
+        sel.value = rec && getClass(rec.classId) ? rec.classId : '';
+        sel.onchange = () => setStudentClass(madrasa, student, sel.value);
+        let promo = mkBtn('btn-action', '🎓 പ്രമോഷൻ', () => promoteStudent(madrasa, student));
+        let toggle = mkBtn('btn-action', hidden ? '🔓' : '👁️', () => toggleStudentHidden(madrasa, student));
+        let del = mkBtn('btn-danger', '🗑️', () => deleteStudent(madrasa, student));
+        div.append(label, sel, promo, toggle, del); container.appendChild(div);
+    });
+}
+function addStudentData() {
+    let madrasa = document.getElementById('madrasaSelect').value; let student = document.getElementById('studentName').value.trim();
+    let classId = document.getElementById('studentClassSelect').value;
+    if (!madrasa) return alert('ആദ്യം മദ്രസ തിരഞ്ഞെടുക്കുക!'); if (!student) return alert('പേര് എഴുതുക!');
+    if (!classId) return alert('കുട്ടിയുടെ ക്ലാസ്സ് തിരഞ്ഞെടുക്കുക! (ആദ്യം ക്ലാസ്സ് ചേർക്കണം)');
+    if (masterSchoolData[madrasa].includes(student)) return alert('ഈ കുട്ടി നിലവിലുണ്ട്!');
+    masterSchoolData[madrasa].push(student); setStudentRec(madrasa, student, makeRec(classId));
+    document.getElementById('studentName').value = ''; loadStudentManageList(); renderStatusStudents();
+}
+function setStudentClass(m, s, classId) { setStudentRec(m, s, makeRec(classId)); loadStudentManageList(); renderStatusStudents(); }
+function promoteStudent(m, s) {
+    let rec = studentRec(m, s); let i = rec ? curriculum.classes.findIndex(c => c.id === rec.classId) : -1;
+    if (i < 0) return alert('ആദ്യം കുട്ടിയുടെ ക്ലാസ്സ് തിരഞ്ഞെടുക്കുക!');
+    if (i >= curriculum.classes.length - 1) return alert('ഇത് അവസാന ക്ലാസ്സാണ്; അടുത്ത ക്ലാസ്സ് ചേർത്ത ശേഷം പ്രമോഷൻ നൽകുക.');
+    let next = curriculum.classes[i + 1];
+    if (!confirm(`${s} എന്ന കുട്ടിയെ "${curriculum.classes[i].name}" ൽ നിന്ന് "${next.name}" ലേക്ക് പ്രമോട്ട് ചെയ്യണോ? പുതിയ ക്ലാസ്സിലെ ആദ്യ പാഠം മാത്രം അൺലോക്ക് ആകും.`)) return;
+    setStudentRec(m, s, makeRec(next.id)); loadStudentManageList(); renderStatusStudents();
+}
+function deleteStudent(madrasa, student) {
+    if (confirm(`തീർച്ചയായും ${student} എന്ന കുട്ടിയെ ഒഴിവാക്കണോ?`)) {
+        masterSchoolData[madrasa] = masterSchoolData[madrasa].filter(s => s !== student);
+        if (curriculum.students[madrasa]) delete curriculum.students[madrasa][student];
+        loadStudentManageList(); renderStatusStudents();
+    }
+}
+function deleteMadrasa(name) {
+    if (confirm(`തീർച്ചയായും ${name} മദ്രസയും ഒഴിവാക്കണോ?`)) {
+        delete masterSchoolData[name]; delete curriculum.students[name];
+        loadDropdowns(); loadMadrasaManageList(); loadStudentManageList(); renderStatusStudents();
+    }
+}
+let _origAddMadrasa = addMadrasaData;
+addMadrasaData = function () { _origAddMadrasa(); onMadrasaChange(); };
+
+/* ---------- ടൈംടേബിൾ & ലോക്ക്/അൺലോക്ക് ---------- */
+function renderTimetable() {
+    let box = document.getElementById('timetableList'); box.innerHTML = '';
+    let cls = getClass(currentClassId);
+    if (!cls || cls.timetable.length === 0) { box.innerHTML = '<p style="font-size:12px;color:#999;">ഈ ക്ലാസ്സിൽ ചാപ്റ്ററുകൾ ഒന്നുമില്ല.</p>'; return; }
+    let h = document.createElement('p'); h.style.cssText = 'font-size:12px;color:#555;margin:0 0 6px 0;'; h.textContent = `${cls.name} — പഠന ക്രമം (🔼/🔽 ഉപയോഗിച്ച് മാറ്റാം):`; box.appendChild(h);
+    cls.timetable.forEach((id, i) => {
+        let ref = getChapterRef(id); if (!ref) return;
+        let div = document.createElement('div'); div.className = 'manage-item' + (ref.ch.hidden ? ' hidden-page' : '');
+        let t = document.createElement('span'); t.textContent = `${i + 1}. ${ref.sub.name} › ${ref.ch.name}`;
+        let a = document.createElement('div'); a.style.cssText = 'display:flex;gap:2px;';
+        a.append(mkBtn('btn-action', '🔼', () => moveTimetable(i, -1)), mkBtn('btn-action', '🔽', () => moveTimetable(i, 1)));
+        div.append(t, a); box.appendChild(div);
+    });
+}
+function moveTimetable(i, d) {
+    let cls = getClass(currentClassId), j = i + d; if (!cls || j < 0 || j >= cls.timetable.length) return;
+    [cls.timetable[i], cls.timetable[j]] = [cls.timetable[j], cls.timetable[i]]; renderTimetable(); renderStatusList();
+}
+function renderStatusStudents() {
+    let sel = document.getElementById('statusStudentSelect'); let prev = sel.value; sel.innerHTML = '';
+    let m = document.getElementById('madrasaSelect').value;
+    (masterSchoolData[m] || []).slice().sort().forEach(s => {
+        let rec = studentRec(m, s);
+        if (rec && rec.classId === currentClassId) { let o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o); }
+    });
+    if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+    renderStatusList();
+}
+function effStatus(cls, rec, id) {
+    if (rec && rec.status && rec.status[id]) return rec.status[id];
+    return cls.timetable[0] === id ? 'unlocked' : 'locked';
+}
+function renderStatusList() {
+    let box = document.getElementById('statusList'); box.innerHTML = '';
+    let cls = getClass(currentClassId), m = document.getElementById('madrasaSelect').value, s = document.getElementById('statusStudentSelect').value;
+    if (!cls || !s) { box.innerHTML = '<p style="font-size:12px;color:#999;">ഈ മദ്രസയിൽ ഈ ക്ലാസ്സിൽ കുട്ടികളില്ല.</p>'; return; }
+    let rec = studentRec(m, s);
+    let all = document.createElement('div'); all.style.cssText = 'display:flex;gap:4px;margin:6px 0;flex-wrap:wrap;';
+    ['unlocked', 'pending', 'locked'].forEach(v => all.appendChild(mkBtn('btn-action', 'എല്ലാം ' + STATUS_LABELS[v], () => setAllStatus(m, s, v))));
+    box.appendChild(all);
+    cls.timetable.forEach((id, i) => {
+        let ref = getChapterRef(id); if (!ref) return;
+        let st = effStatus(cls, rec, id);
+        let div = document.createElement('div'); div.className = 'manage-item st-' + st;
+        let t = document.createElement('span'); t.textContent = `${i + 1}. ${ref.sub.name} › ${ref.ch.name}`;
+        let sel = document.createElement('select'); sel.style.cssText = 'width:auto;margin:0;padding:5px;font-size:13px;';
+        Object.keys(STATUS_LABELS).forEach(k => { let o = document.createElement('option'); o.value = k; o.textContent = STATUS_LABELS[k]; sel.appendChild(o); });
+        sel.value = st; sel.onchange = () => { setChapterStatus(m, s, id, sel.value); };
+        div.append(t, sel); box.appendChild(div);
+    });
+}
+function setChapterStatus(m, s, id, val) {
+    let rec = studentRec(m, s) || makeRec(currentClassId); if (!rec.status) rec.status = {};
+    rec.status[id] = val; setStudentRec(m, s, rec); renderStatusList();
+}
+function setAllStatus(m, s, val) {
+    let cls = getClass(currentClassId), rec = studentRec(m, s) || makeRec(currentClassId); rec.status = {};
+    cls.timetable.forEach(id => { rec.status[id] = val; }); setStudentRec(m, s, rec); renderStatusList();
+}
+
+/* ---------- വർക്ക്ഷീറ്റ് PDF (ചാപ്റ്റർ തിരിച്ച്) ---------- */
+async function saveWorkPDF() {
+    let token = document.getElementById('ghToken').value.trim();
+    if (!token) return alert('GitHub Token നൽകുക');
+    if (!currentChapterId) return alert('ആദ്യം ഒരു ചാപ്റ്റർ തിരഞ്ഞെടുക്കുക');
+    if (!workPDFFile) return alert('PDF തിരഞ്ഞെടുക്കുക');
+    let id = currentChapterId;
+    let fileName = 'work_pdf_' + Date.now() + '.pdf';
+    await uploadToGitHubAPI('data/' + fileName, workPDFFile, token);
+    let pdfData = { pdf: 'data/' + fileName };
+    await uploadToGitHubAPI(`data/chapters/${id}/work_pdf.json`, new Blob([JSON.stringify(pdfData, null, 2)], { type: 'application/json' }), token);
+    if (chapterStore[id]) { chapterStore[id].workPdf = pdfData.pdf; chapterStore[id].orig.work = snap(pdfData); chapterStore[id].persisted = true; }
+    workPDFUrl = pdfData.pdf;
+    document.getElementById('pdfStatus').innerHTML = '✅ PDF വിജയകരമായി അപ്‌ലോഡ് ചെയ്തു';
+}
+
+/* ---------- GitHub-ൽ നിന്ന് ലോഡ് ---------- */
+async function loadOldDataFromGitHub(keep) {
+    keep = (keep && typeof keep === 'object' && !(keep instanceof Event)) ? keep : {};
+    dataLoadFailed = false;
+    document.getElementById('loadingOverlay').style.display = 'flex';
+    chapterStore = {}; deletedChapterIds = []; origCurrSnap = null; origAggSnap = null; curriculum = { classes: [], students: {} };
+    try {
+        let res1 = await ghFetch('data/master_list.json?t=' + Date.now()); if (res1.ok) masterSchoolData = await res1.json();
+        let visRes = await ghFetch('data/visibility.json?t=' + Date.now());
+        if (visRes.ok) visibilityData = Object.assign({ madrasas: {}, students: {} }, await visRes.json());
+    } catch (e) { dataLoadFailed = true; }
+    try {
+        let cj = await readJsonFile('data/curriculum_data.json');
+        if (cj && Array.isArray(cj.classes)) {
+            curriculum = { classes: cj.classes.map(normClass), students: cj.students || {} };
+            origCurrSnap = snap(cj);
+            let ids = []; curriculum.classes.forEach(c => c.subjects.forEach(s => s.chapters.forEach(ch => ids.push(ch.id))));
+            await Promise.all(ids.map(async id => { chapterStore[id] = await loadChapterStore(`data/chapters/${id}/`, true); }));
+        } else {
+            // പഴയ ഘടന (ഒറ്റ പാഠം) → ഒരു ക്ലാസ്സ്/വിഷയം/ചാപ്റ്ററായി മാറ്റുന്നു
+            let st = await loadChapterStore('data/', false); let gi = st.globalInfoRaw || {};
+            let cls = { id: 'cls_1', name: gi.class || 'Class 1', subjects: [], timetable: [] };
+            if (st.globalInfoRaw || st.pages.length || st.quiz.length || st.words.length || st.reading.length || st.points.length) {
+                cls.subjects.push({ id: 'sub_1', name: gi.subject || 'വിഷയം', chapters: [{ id: 'ch_1', name: gi.chapter || 'Chapter 1', hidden: false }] });
+                chapterStore['ch_1'] = st;
+            }
+            curriculum.classes.push(normClass(cls));
+        }
+        origAggSnap = snap(await readJsonFile('data/data.json'));
+    } catch (e) { dataLoadFailed = true; }
+    curriculum.classes.forEach(c => c.subjects.forEach(s => s.chapters.forEach(ch => { if (!chapterStore[ch.id]) chapterStore[ch.id] = emptyChapterStore(true); })));
+    currentClassId = getClass(keep.classId) ? keep.classId : (curriculum.classes[0] ? curriculum.classes[0].id : null);
+    let cls = getClass(currentClassId);
+    currentSubjectId = getSubject(cls, keep.subjectId) ? keep.subjectId : (cls && cls.subjects[0] ? cls.subjects[0].id : null);
+    currentChapterId = null;
+    loadDropdowns(); loadMadrasaManageList(); renderAll();
+    if (keep.chapterId && getChapterRef(keep.chapterId)) openChapter(keep.chapterId); else showEditor(false);
+    let ss = document.getElementById('syncStatus');
+    if (dataLoadFailed) { ss.innerText = '⚠️ ഡാറ്റ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല. പേജ് റീഫ്രഷ് ചെയ്യുക.'; ss.style.color = '#c0392b'; }
+    else { ss.innerText = '✅ ഗിറ്റ്ഹബ്ബ് ഡാറ്റ സിങ്ക് പൂർത്തിയായി!'; ss.style.color = '#27ae60'; }
+    document.getElementById('loadingOverlay').style.display = 'none';
+}
+
+/* ---------- GitHub-ലേക്ക് പബ്ലിഷ് ---------- */
+async function uploadIfChanged(path, obj, origSnap, token, isEmpty) {
+    if (origSnap == null && isEmpty) return false;
+    if (origSnap != null && origSnap === snap(obj)) return false;
+    let blob = new Blob([JSON.stringify(Object.assign({ version: Date.now() }, obj), null, 2)], { type: 'application/json' });
+    await uploadToGitHubAPI(path, blob, token); return true;
+}
+async function deleteFromGitHub(path, token) {
+    const url = `https://api.github.com/repos/${GH_USER}/${GH_REPO}/contents/${path}`;
+    try {
+        let r = await fetch(url + `?ref=${GH_BRANCH}`, { headers: { Authorization: `token ${token}` } }); if (!r.ok) return;
+        let d = await r.json();
+        await fetch(url, { method: 'DELETE', headers: { Authorization: `token ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Admin: remove ' + path, sha: d.sha, branch: GH_BRANCH }) });
+    } catch (e) { }
+}
+
+async function publishChapterFiles(cls, sub, ch, st, token, label) {
+    let base = `data/chapters/${ch.id}/`, tag = `[${cls.name} › ${sub.name} › ${ch.name}] `, T = document.getElementById('loadText');
+    let infoObj = { class: cls.name, subject: sub.name, part: '', chapter: ch.name, lessonName: st.info.lessonName || '', youtubeLink: st.info.youtubeLink || '', lessonVideos: st.info.lessonVideos || [] };
+    let pagesJson = [];
+    for (let p = 0; p < st.pages.length; p++) {
+        let pageItem = st.pages[p], img = '';
+        if (pageItem.isNewPage) {
+            img = `page_${ch.id}_${Date.now()}_${p}_image.jpg`; T.innerText = tag + `📸 പേജ് ${p + 1} ചിത്രം അപ്‌ലോഡ്...`;
+            await uploadToGitHubAPI(`data/${img}`, pageItem.imageFile, token);
+        } else img = pageItem.image.split('/').pop().split('?')[0];
+        let zones = [];
+        for (let z = 0; z < pageItem.zones.length; z++) {
+            let zi = pageItem.zones[z], aName = '';
+            if (zi.localAudioIndex !== undefined && pageItem.audioBlobs && pageItem.audioBlobs[zi.localAudioIndex]) {
+                aName = `audio_${ch.id}_${Date.now()}_p${p}_z${z}.mp3`; T.innerText = tag + `🎙️ പേജ് ${p + 1} - ഓഡിയോ ${z + 1}...`;
+                await uploadToGitHubAPI(`data/${aName}`, pageItem.audioBlobs[zi.localAudioIndex], token);
+            } else aName = zi.audioSrc ? zi.audioSrc.split('/').pop().split('?')[0] : '';
+            zones.push({ coords: zi.coords, text: zi.text || '', audioSrc: aName ? `data/${aName}` : '', writingPaths: zi.writingPaths || null, linePaths: zi.linePaths || null });
+        }
+        pagesJson.push({ image: `data/${img}`, lesson: pageItem.lesson || 1, zones: zones, readingPaths: pageItem.readingPaths || null, hidden: pageItem.hidden ? true : false });
+    }
+    T.innerText = tag + '📖 പാഠപുസ്തകം...';
+    let bookEmpty = pagesJson.length === 0 && !infoObj.lessonName && !infoObj.youtubeLink && infoObj.lessonVideos.length === 0;
+    await uploadIfChanged(base + 'data_book.json', { globalInfo: infoObj, pages: pagesJson }, st.orig.book, token, bookEmpty);
+
+    let quizJson = [];
+    for (let i = 0; i < st.quiz.length; i++) {
+        let item = st.quiz[i];
+        let urls = { q: item.qSrc || '', correct: item.correctSrc || '', wrong1: item.wrong1Src || '', wrong2: item.wrong2Src || '' };
+        if (item.isNew && item.blobs) {
+            T.innerText = tag + `🎙️ ക്വിസ്സ് ${i + 1} ഓഡിയോ...`;
+            for (let t of ['q', 'correct', 'wrong1', 'wrong2']) if (item.blobs[t]) {
+                let ext = item.blobs[t].type && item.blobs[t].type.includes('mp4') ? 'mp4' : 'webm';
+                let fn = `quiz_${ch.id}_${Date.now()}_q${i}_${t}.${ext}`;
+                await uploadToGitHubAPI(`data/${fn}`, item.blobs[t], token); urls[t] = `data/${fn}`;
+            }
+        }
+        quizJson.push({ qText: item.qText, correctText: item.correctText, wrong1Text: item.wrong1Text, wrong2Text: item.wrong2Text, qSrc: urls.q, correctSrc: urls.correct, wrong1Src: urls.wrong1, wrong2Src: urls.wrong2, hidden: !!item.hidden });
+    }
+    await uploadIfChanged(base + 'quiz_data.json', { quizInfo: infoObj, questions: quizJson }, st.orig.quiz, token, quizJson.length === 0);
+
+    await uploadIfChanged(base + 'data.json', { words: st.words }, st.orig.words, token, st.words.length === 0);
+    await uploadIfChanged(base + 'data_reading.json', { lessons: st.reading }, st.orig.reading, token, st.reading.length === 0);
+
+    let pointsJson = [];
+    for (let k = 0; k < st.points.length; k++) {
+        let pItem = st.points[k], name = '';
+        if (pItem.isNew && pItem.blob) {
+            let ext = pItem.blob.type.includes('mp4') ? 'mp4' : 'webm'; name = `point_${ch.id}_${Date.now()}_${k}.${ext}`;
+            await uploadToGitHubAPI(`data/${name}`, pItem.blob, token);
+        } else name = pItem.audio ? pItem.audio.split('/').pop().split('?')[0] : '';
+        pointsJson.push({ text: pItem.text, hidden: !!pItem.hidden, audio: name ? `data/${name}` : '' });
+    }
+    await uploadIfChanged(base + 'data_points.json', { points: pointsJson }, st.orig.points, token, pointsJson.length === 0);
+}
+
+async function publishToGitHubDirectly() {
+    if (dataLoadFailed) return alert('പഴയ ഡാറ്റ ലോഡ് ആയിട്ടില്ല. പഴയ ഡാറ്റ മായാതിരിക്കാൻ പബ്ലിഷ് തടഞ്ഞിരിക്കുന്നു. പേജ് റീഫ്രഷ് ചെയ്ത് വീണ്ടും ശ്രമിക്കുക.');
+    let token = document.getElementById('ghToken').value.trim(); if (!token) return alert('താങ്കളുടെ GitHub ടോക്കൺ നൽകുക!');
+    saveCurrentChapterToStore();
+    const overlay = document.getElementById('loadingOverlay'), T = document.getElementById('loadText'); overlay.style.display = 'flex';
+    let keep = { classId: currentClassId, subjectId: currentSubjectId, chapterId: currentChapterId };
+    try {
+        T.innerText = '📝 മദ്രസ/കുട്ടികളുടെ ലിസ്റ്റ് അപ്ഡേറ്റ് ചെയ്യുന്നു...';
+        await uploadToGitHubAPI('data/master_list.json', new Blob([JSON.stringify(masterSchoolData, null, 2)], { type: 'application/json' }), token);
+        await uploadToGitHubAPI('data/visibility.json', new Blob([JSON.stringify(visibilityData, null, 2)], { type: 'application/json' }), token);
+
+        let aggWords = [];
+        for (let cls of curriculum.classes) for (let sub of cls.subjects) for (let ch of sub.chapters) {
+            let st = chapterStore[ch.id]; if (!st) continue;
+            await publishChapterFiles(cls, sub, ch, st, token);
+            if (!ch.hidden) st.words.filter(w => !w.hidden).forEach(w => aggWords.push(w));
+        }
+        T.innerText = '🗂️ കരിക്കുലം (ക്ലാസ്സ്, ടൈംടേബിൾ, കുട്ടികൾ) അപ്ഡേറ്റ് ചെയ്യുന്നു...';
+        await uploadIfChanged('data/curriculum_data.json', { classes: curriculum.classes, students: curriculum.students }, origCurrSnap, token, false);
+        // പഴയ liveword.html-നു വേണ്ടി: എല്ലാ ചാപ്റ്ററുകളിലെയും വാക്കുകൾ ഒന്നിച്ച്
+        await uploadIfChanged('data/data.json', { globalInfo: { class: '', subject: '', part: '', lessonName: '' }, words: aggWords }, origAggSnap, token, aggWords.length === 0);
+        for (let id of deletedChapterIds) for (let n of ['data_book.json', 'quiz_data.json', 'data.json', 'data_reading.json', 'data_points.json', 'work_pdf.json']) await deleteFromGitHub(`data/chapters/${id}/${n}`, token);
+
+        document.getElementById('totalStatusText').innerText = '🎉 എല്ലാം വിജയകരമായി GitHub-ലേക്ക് സേവ് ചെയ്തിരിക്കുന്നു!';
+        alert('🚀 എല്ലാ ഡാറ്റയും GitHub-ലേക്ക് അപ്‌ലോഡ് ആയിട്ടുണ്ട്.');
+        loadOldDataFromGitHub(keep);
+    } catch (err) {
+        alert('⚠️ അപ്‌ലോഡിങ് പരാജയപ്പെട്ടു: ' + err.message);
+        document.getElementById('totalStatusText').innerText = '❌ പരാജയപ്പെട്ടു!';
+    } finally { overlay.style.display = 'none'; }
+}
+
+</script>
+
+</body> 
+</html>
