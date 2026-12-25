@@ -53,6 +53,12 @@
   .srow b { color: #ffd700; }
   #btnResetPts { margin-top: 10px; width: 100%; }
   .hint { color: #8892b0; font-size: 13px; text-align: center; margin-top: 16px; }
+  .heardBox { display: flex; align-items: center; gap: 12px; background: #0a192f; border: 2px solid #2ecc71; border-radius: 12px; padding: 12px 16px; margin: 10px auto; max-width: 720px; min-height: 64px; }
+  .heardBox .heard { flex: 1; font-size: 2rem; font-weight: bold; color: #fff; margin: 0; min-height: 0; text-align: center; word-break: break-word; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+  .opt { background: #112240; border: 2px solid #334155; border-radius: 14px; padding: 14px; font-size: 2rem; font-weight: bold; text-align: center; color: #fff; }
+  .opt.hit-ok, .opt.reveal { background: #14532d; border-color: #2ecc71; }
+  .opt.hit-bad { background: #7f1d1d; border-color: #e74c3c; }
 </style>
 </head>
 <body>
@@ -71,6 +77,12 @@
 
     <label>ചാപ്റ്ററുകൾ</label>
     <div id="sChapters" class="chapList"></div>
+
+    <label>കളിക്കുന്ന രീതി</label>
+    <select id="sMode">
+      <option value="hard">ഹാർഡ് (ഓപ്ഷനുകൾ ഇല്ല, കുട്ടി സ്വയം ഉത്തരം പറയുന്നു)</option>
+      <option value="soft">സോഫ്റ്റ് (ഓപ്ഷനുകൾ സ്ക്രീനിൽ കാണിക്കും)</option>
+    </select>
 
     <label>ഉത്തരത്തിന്റെ ഭാഷ</label>
     <select id="sLang">
@@ -97,6 +109,9 @@
       <input type="checkbox" id="sVoice" checked> 🔊 ശബ്ദം (വോയ്‌സ്) ഓൺ
     </label>
 
+    <label>ഹാജരുള്ള കുട്ടികൾ (ആബ്സെൻ്റുള്ളവരുടെ ടിക്ക് മാറ്റുക)</label>
+    <div id="sStudents" class="chapList"></div>
+
     <button id="btnStart" class="green">ആരംഭിക്കുക ▶</button>
     <div id="setupMsg" class="msg"></div>
     <p class="hint">മൈക്കിന് Chrome ബ്രൗസർ ഉപയോഗിക്കുക. പോയിന്റുകൾ ഈ കമ്പ്യൂട്ടറിൽ സേവ് ആകും.</p>
@@ -119,6 +134,8 @@
       <div id="qBox" class="qbox"></div>
       <button id="btnPlayQ" class="qbtn small">🔊 ചോദ്യം കേൾപ്പിക്കുക (P)</button>
 
+      <div id="options" class="options hidden"></div>
+
       <div class="whoBox">ഉത്തരം പറയേണ്ടത്:<b id="whoName">—</b></div>
 
       <div class="micRow">
@@ -126,7 +143,10 @@
         <div id="micLabel"></div>
       </div>
 
-      <div id="heard" class="heard"></div>
+      <div class="heardBox">
+        <div id="heard" class="heard"></div>
+        <button id="btnClear" class="sec small">🗑 മായ്ക്കുക / വീണ്ടും പറയുക</button>
+      </div>
       <div id="verdict" class="verdict"></div>
       <div id="answerBox" class="answer hidden"></div>
 
@@ -159,7 +179,7 @@ let students = [];
 let points = {};
 let stuIdx = -1, curStu = '';
 let qi = 0, result = null;
-let lang = ML, ptsPer = 1, orderMode = 'rot', voiceOn = true;
+let lang = ML, ptsPer = 1, orderMode = 'rot', voiceOn = true, mode = 'hard';
 let rec = null, recording = false;
 let curAudio = null;
 let seq = 0;
@@ -188,8 +208,10 @@ async function init() {
   (curr.classes || []).forEach(c => {
     cSel.insertAdjacentHTML('beforeend', `<option value="${escHtml(c.id)}">${escHtml(c.name)}</option>`);
   });
-  cSel.onchange = renderChapters;
+  cSel.onchange = () => { renderChapters(); renderStudents(); };
+  mSel.onchange = renderStudents;
   renderChapters();
+  renderStudents();
 }
 
 function renderChapters() {
@@ -213,6 +235,24 @@ function renderChapters() {
   if (!chapterList.length) box.innerHTML = '<p class="muted">ഈ ക്ലാസ്സിൽ ചാപ്റ്ററുകൾ ഇല്ല.</p>';
 }
 
+function studentNamesFor(m, c) {
+  const recs = (curr.students || {})[m] || {};
+  let names = Object.keys(recs).filter(n => recs[n] && recs[n].classId === c);
+  if (!names.length) names = Object.keys(recs);
+  return names;
+}
+
+// എല്ലാ കുട്ടികളും ഡിഫോൾട്ടായി ഹാജർ; ആബ്സെൻ്റുള്ളവരുടെ ടിക്ക് മാറ്റിയാൽ അവർ കളിയിൽ വരില്ല
+function renderStudents() {
+  const box = $('sStudents');
+  const names = studentNamesFor($('sMadrasa').value, $('sClass').value);
+  box.innerHTML = names.length ? '' : '<p class="muted">കുട്ടികളില്ല.</p>';
+  names.forEach(n => {
+    box.insertAdjacentHTML('beforeend',
+      `<label class="chk"><input type="checkbox" value="${escHtml(n)}" checked> ${escHtml(n)}</label>`);
+  });
+}
+
 function ptsKey() { return `proj_pts_${madrasa}_${classId}`; }
 function savePts() { localStorage.setItem(ptsKey(), JSON.stringify(points)); }
 
@@ -222,10 +262,8 @@ async function startGame() {
   const cls = (curr.classes || []).find(c => c.id === classId);
   className = cls ? cls.name : '';
 
-  const recs = (curr.students || {})[madrasa] || {};
-  let names = Object.keys(recs).filter(n => recs[n] && recs[n].classId === classId);
-  if (!names.length) names = Object.keys(recs);
-  if (!names.length) { $('setupMsg').textContent = 'ഈ മദ്രസയിൽ കുട്ടികളില്ല.'; return; }
+  const names = [...document.querySelectorAll('#sStudents input:checked')].map(i => i.value);
+  if (!names.length) { $('setupMsg').textContent = 'ഹാജരുള്ള ഒരു കുട്ടിയെങ്കിലും തിരഞ്ഞെടുക്കുക.'; return; }
 
   const picked = [...document.querySelectorAll('#sChapters input:checked')].map(i => i.value);
   if (!picked.length) { $('setupMsg').textContent = 'ഒരു ചാപ്റ്ററെങ്കിലും തിരഞ്ഞെടുക്കുക.'; return; }
@@ -240,6 +278,7 @@ async function startGame() {
         questions.push({
           text: q.qText || '',
           correct: q.correctText || '',
+          wrong: [q.wrong1Text, q.wrong2Text].filter(Boolean),
           qSrc: q.qSrc || '',
           cSrc: q.correctSrc || '',
           chapter: ch ? ch.name : ''
@@ -254,6 +293,7 @@ async function startGame() {
   orderMode = $('sOrder').value;
   voiceOn = $('sVoice').checked;
   lang = $('sLang').value;
+  mode = $('sMode').value;
 
   points = JSON.parse(localStorage.getItem(ptsKey()) || '{}');
   students.forEach(n => { if (typeof points[n] !== 'number') points[n] = 0; });
@@ -345,6 +385,7 @@ function showQuestion() {
   $('answerBox').classList.add('hidden');
   $('answerBox').textContent = '';
   $('whoName').textContent = curStu;
+  buildOptions(q);
   renderScores();
 
   const parts = [];
@@ -428,6 +469,7 @@ function applyResult(r) {
   stopMic();
 
   const q = questions[qi];
+  revealCorrect();
   const v = $('verdict');
   if (r === 'ok') {
     v.textContent = '✅ ശരി!';
@@ -444,6 +486,71 @@ function applyResult(r) {
     else if (q.correct) parts.push({ t: q.correct, l: lang });
     sayAll(parts);
   }
+}
+
+/* ---------- സോഫ്റ്റ് മോഡ്: ഓപ്ഷനുകൾ ---------- */
+function displayText(q) {
+  return (q.correct || '').split(/[\/;|,]+/)[0].trim() || q.correct;
+}
+
+function buildOptions(q) {
+  const box = $('options');
+  box.innerHTML = '';
+  if (mode !== 'soft' || !q.correct) { box.classList.add('hidden'); return; }
+  const opts = [{ t: displayText(q), ok: true }, ...(q.wrong || []).map(w => ({ t: w, ok: false }))];
+  for (let i = opts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [opts[i], opts[j]] = [opts[j], opts[i]];
+  }
+  opts.forEach(o => {
+    const d = document.createElement('div');
+    d.className = 'opt';
+    d.textContent = o.t;
+    d.dataset.ok = o.ok ? '1' : '0';
+    box.appendChild(d);
+  });
+  box.classList.remove('hidden');
+}
+
+// കുട്ടി പറഞ്ഞതിനോട് ഏറ്റവും അടുത്ത ഓപ്ഷൻ ഹൈലൈറ്റ് ചെയ്യുന്നു
+function highlightOptions(alts) {
+  const opts = [...document.querySelectorAll('#options .opt')];
+  let bestEl = null, best = 0;
+  opts.forEach(el => {
+    el.classList.remove('hit-ok', 'hit-bad');
+    const ct = compact(el.textContent);
+    if (!ct) return;
+    for (const a of alts) {
+      const t = compact(a);
+      if (!t) continue;
+      const s = t.includes(ct) ? 1 : sim(t, ct);
+      if (s > best) { best = s; bestEl = el; }
+    }
+  });
+  if (bestEl && best >= 0.6) bestEl.classList.add(bestEl.dataset.ok === '1' ? 'hit-ok' : 'hit-bad');
+}
+
+function revealCorrect() {
+  document.querySelectorAll('#options .opt').forEach(el => {
+    if (el.dataset.ok === '1') el.classList.add('reveal');
+  });
+}
+
+// മായ്ക്കുക: ഉത്തരം, വിധി, പോയിന്റ് (ഓട്ടോ-വിധിയാണെങ്കിൽ) എല്ലാം പഴയപടിയാക്കി വീണ്ടും പറയാം
+function clearAnswer() {
+  stopMic();
+  stopAllVoice();
+  if (result === 'ok') points[curStu] = (points[curStu] || 0) - ptsPer;
+  result = null;
+  savePts();
+  renderScores();
+  $('verdict').textContent = '';
+  $('verdict').className = 'verdict';
+  $('answerBox').classList.add('hidden');
+  $('answerBox').textContent = '';
+  $('heard').textContent = '';
+  $('micLabel').textContent = 'മൈക്ക് അമർത്തി വീണ്ടും പറയൂ';
+  document.querySelectorAll('#options .opt').forEach(el => el.classList.remove('hit-ok', 'hit-bad', 'reveal'));
 }
 
 /* ---------- മൈക്ക് ---------- */
@@ -474,6 +581,7 @@ function startMic() {
     const alts = [];
     for (let k = 0; k < res.length; k++) alts.push(res[k].transcript);
     $('heard').textContent = 'കേട്ടത്: ' + (alts[0] || '—');
+    if (mode === 'soft') highlightOptions(alts);
     const j = judgeAlts(alts);
     if (j) applyResult(j);
     else $('micLabel').textContent = 'ഉത്തരം വ്യക്തമല്ല — ടീച്ചർ ✅ / ❌ തീരുമാനിക്കുക';
@@ -532,6 +640,7 @@ $('btnOk').onclick = () => applyResult('ok');
 $('btnBad').onclick = () => applyResult('bad');
 $('btnSkip').onclick = skipStudent;
 $('btnNext').onclick = nextQuestion;
+$('btnClear').onclick = clearAnswer;
 $('btnPlayQ').onclick = () => {
   if (qi >= questions.length) return;
   const q = questions[qi];
