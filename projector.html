@@ -366,6 +366,8 @@ function norm(s) {
   return (s || '').normalize('NFC')
     .replace(/[\u064B-\u065F\u0670\u200B-\u200F\uFEFF]/g, '')   // അറബി ഹറക്കത്ത്, സീറോ-വിഡ്ത്ത് അക്ഷരങ്ങൾ
     .toLowerCase()
+    .replace(/[ൻർൽൾൺൿ]/g, c => ({ 'ൻ': 'ന്', 'ർ': 'ര്', 'ൽ': 'ല്', 'ൾ': 'ള്', 'ൺ': 'ണ്', 'ൿ': 'ക്' }[c]))  // ചില്ലക്ഷരങ്ങൾ ഒരേപോലെ
+    .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')                         // അറബി അക്ഷരഭേദങ്ങൾ
     .replace(/[.,!?;:،؟"'“”‘’()\[\]{}\-–—_]/g, ' ');
 }
 function compact(s) { return norm(s).replace(/\s+/g, ''); }
@@ -390,18 +392,30 @@ function sim(a, b) {
 }
 
 // 'ok' = ശരി, 'bad' = തെറ്റ്, null = തീരുമാനിക്കാനാവില്ല (ടീച്ചർ തീരുമാനിക്കണം)
+// ശരിയുത്തരത്തിൽ "/" , ";" , "|" കൊണ്ട് വേർതിരിച്ച് ഒന്നിലധികം ശരിയുത്തരങ്ങൾ നൽകാം
+// ഉദാ: "വെള്ളം / ജലം" → രണ്ടും ശരിയായി കണക്കാക്കും
+function variants(s) {
+  return (s || '').split(/[\/;|,]+/).map(compact).filter(x => x.length > 0);
+}
+
 function judgeAlts(alts) {
   const q = questions[qi];
-  if (!q.correct) return null;
-  const cc = compact(q.correct);
-  let any = false;
+  const cands = variants(q.correct);
+  if (!cands.length) return null;
+  let best = 0, any = false;
   for (const a of alts) {
     const t = compact(a);
     if (!t) continue;
     any = true;
-    if ((cc.length >= 2 && t.includes(cc)) || sim(t, cc) >= 0.8) return 'ok';
+    for (const cc of cands) {
+      if (cc.length >= 2 && t.includes(cc)) return 'ok';
+      best = Math.max(best, sim(t, cc));
+    }
   }
-  return any ? 'bad' : null;
+  if (!any) return null;
+  if (best >= 0.8) return 'ok';
+  if (best >= 0.6) return null;   // സംശയം: ടീച്ചർ തീരുമാനിക്കട്ടെ
+  return 'bad';
 }
 
 function applyResult(r) {
