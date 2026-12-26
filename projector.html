@@ -105,6 +105,10 @@
       </div>
     </div>
 
+    <label class="chk" style="margin-top:12px;">
+      <input type="checkbox" id="sShuffle" checked> 🔀 ചോദ്യങ്ങൾ ഷഫിൾ ചെയ്ത് റാൻഡമായി വരുത്തുക
+    </label>
+
     <label style="margin-top:16px;">
       <input type="checkbox" id="sVoice" checked> 🔊 ശബ്ദം (വോയ്‌സ്) ഓൺ
     </label>
@@ -298,6 +302,12 @@ async function startGame() {
   points = JSON.parse(localStorage.getItem(ptsKey()) || '{}');
   students.forEach(n => { if (typeof points[n] !== 'number') points[n] = 0; });
 
+  if ($('sShuffle').checked) {
+    for (let i = questions.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [questions[i], questions[j]] = [questions[j], questions[i]];
+    }
+  }
   stuIdx = -1;
   qi = 0;
   $('setupMsg').textContent = '';
@@ -603,8 +613,18 @@ function stopMic() {
 }
 
 /* ---------- അടുത്ത ചോദ്യം / ഫിനിഷ് ---------- */
+// തെറ്റിയ ചോദ്യം 3–6 ചോദ്യങ്ങൾക്ക് ശേഷം വീണ്ടും വരും (ഒരു ചോദ്യം പരമാവധി 2 തവണ)
+function requeueIfWrong() {
+  const q = questions[qi];
+  if (result !== 'bad' || (q.retries || 0) >= 2) return;
+  const gap = 3 + Math.floor(Math.random() * 4);
+  const pos = Math.min(qi + 1 + gap, questions.length);
+  questions.splice(pos, 0, { ...q, retries: (q.retries || 0) + 1 });
+}
+
 function nextQuestion() {
   if (!questions.length) return;
+  requeueIfWrong();
   if (qi >= questions.length - 1) { finishGame(); return; }
   qi++;
   showQuestion();
