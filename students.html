@@ -81,6 +81,7 @@
   .info-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 12px; }
   .info-table td { padding: 6px; border: 1px solid rgba(255, 215, 0, 0.3); background: rgba(255, 215, 0, 0.05); color: var(--gold); }
   #question-box { font-size: 1.15rem; min-height: 80px; text-align: center; line-height: 1.5; background: rgba(255, 215, 0, 0.05); padding: 15px; border-radius: 12px; border: 1px solid rgba(255, 215, 0, 0.3); margin-bottom: 12px; }
+  .hidden { display: none !important; }
   .option-wrapper { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; width: 100%; opacity: 0; transform: translateY(10px); transition: 0.3s; }
   .option-wrapper.show { opacity: 1; transform: translateY(0); }
   .btn-quiz-opt { width: 100%; padding: 12px; border: 1px solid var(--gold); border-radius: 40px; font-size: 15px; font-weight: bold; background: linear-gradient(180deg, #004488 0%, #001122 100%); color: white; text-align: right; padding-right: 20px; margin: 0; }
@@ -1213,6 +1214,7 @@
       let wrap = document.createElement('div'); wrap.className = 'option-wrapper show';
       let btn = document.createElement('button'); btn.className = 'btn-quiz-opt';
       btn.innerHTML = `<span>${i+1}. </span>${opt.text}`;
+      btn.dataset.type = opt.type;
       btn.onclick = () => checkQuizAnswer(btn, opt.type);
 
       let spk = document.createElement('button'); spk.className = 'option-speaker'; spk.innerText = '🔊';
@@ -1253,6 +1255,8 @@
       document.getElementById('quizPenaltyDisplay').innerText = `പെനാൽറ്റി: +${userStats.penaltyPoints}`;
 
       if(quizMode === 'practice') {
+        let right = document.querySelector('#quizOptionsContainer .btn-quiz-opt[data-type="correct"]');
+        if(right) right.classList.add('correct');
         activeQuizQuestions.push(currentQuizQuestion);
         document.getElementById('quizNextBtn').classList.remove('hidden');
       } else {
@@ -1265,6 +1269,7 @@
   }
 
   function nextQuizQuestion() {
+    if(!quizOptionClicked) return;   // ഉത്തരം തിരഞ്ഞെടുക്കാതെ അടുത്തതിലേക്ക് പോകാൻ പറ്റില്ല
     showNextQuizQuestion();
   }
 
