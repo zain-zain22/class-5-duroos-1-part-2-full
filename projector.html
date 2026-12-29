@@ -82,6 +82,13 @@
     <select id="sMode">
       <option value="hard">ഹാർഡ് (ഓപ്ഷനുകൾ ഇല്ല, കുട്ടി സ്വയം ഉത്തരം പറയുന്നു)</option>
       <option value="soft">സോഫ്റ്റ് (ഓപ്ഷനുകൾ സ്ക്രീനിൽ കാണിക്കും)</option>
+      <option value="streak">സ്ട്രീക് (ഓപ്ഷനുകൾ; ശരിയായാൽ അതേ കുട്ടി തുടരും, തെറ്റിയാൽ അടുത്തയാൾ)</option>
+    </select>
+
+    <label>ഉത്തരം എങ്ങനെ (ഓപ്ഷൻ രീതികളിൽ മാത്രം)</label>
+    <select id="sAnswer">
+      <option value="mic">🎤 മൈക്കിൽ പറയുക</option>
+      <option value="click">👆 ഓപ്ഷനിൽ ക്ലിക്ക് ചെയ്യുക</option>
     </select>
 
     <label>ഉത്തരത്തിന്റെ ഭാഷ</label>
@@ -142,7 +149,7 @@
 
       <div class="whoBox">ഉത്തരം പറയേണ്ടത്:<b id="whoName">—</b></div>
 
-      <div class="micRow">
+      <div class="micRow" id="micRow">
         <button id="btnMic" class="mic" title="മൈക്ക് (M / Space)">🎤</button>
         <div id="micLabel"></div>
       </div>
@@ -183,7 +190,7 @@ let students = [];
 let points = {};
 let stuIdx = -1, curStu = '';
 let qi = 0, result = null;
-let lang = ML, ptsPer = 1, orderMode = 'rot', voiceOn = true, mode = 'hard';
+let lang = ML, ptsPer = 1, orderMode = 'rot', voiceOn = true, mode = 'hard', streakKeep = false, answerMode = 'mic';
 let rec = null, recording = false;
 let curAudio = null;
 let seq = 0;
@@ -298,6 +305,7 @@ async function startGame() {
   voiceOn = $('sVoice').checked;
   lang = $('sLang').value;
   mode = $('sMode').value;
+  answerMode = $('sAnswer').value;
 
   points = JSON.parse(localStorage.getItem(ptsKey()) || '{}');
   students.forEach(n => { if (typeof points[n] !== 'number') points[n] = 0; });
@@ -381,7 +389,8 @@ function showQuestion() {
   stopAllVoice();
   result = null;
   const q = questions[qi];
-  pickStudent();
+  if (!(mode === 'streak' && streakKeep)) pickStudent();
+  streakKeep = false;
 
   $('gClass').textContent = `${className} › ${q.chapter}`;
   $('gProgress').textContent = `ചോദ്യം ${qi + 1} / ${questions.length}`;
@@ -396,6 +405,7 @@ function showQuestion() {
   $('answerBox').textContent = '';
   $('whoName').textContent = curStu;
   buildOptions(q);
+  $('micRow').classList.toggle('hidden', mode !== 'hard' && answerMode === 'click');
   renderScores();
 
   const parts = [];
@@ -506,7 +516,7 @@ function displayText(q) {
 function buildOptions(q) {
   const box = $('options');
   box.innerHTML = '';
-  if (mode !== 'soft' || !q.correct) { box.classList.add('hidden'); return; }
+  if (mode === 'hard' || !q.correct) { box.classList.add('hidden'); return; }
   const opts = [{ t: displayText(q), ok: true }, ...(q.wrong || []).map(w => ({ t: w, ok: false }))];
   for (let i = opts.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -517,6 +527,7 @@ function buildOptions(q) {
     d.className = 'opt';
     d.textContent = o.t;
     d.dataset.ok = o.ok ? '1' : '0';
+    d.onclick = () => clickOption(d);
     box.appendChild(d);
   });
   box.classList.remove('hidden');
@@ -563,8 +574,19 @@ function clearAnswer() {
   document.querySelectorAll('#options .opt').forEach(el => el.classList.remove('hit-ok', 'hit-bad', 'reveal'));
 }
 
+/* ---------- ക്ലിക്ക് ഉത്തരം ---------- */
+function clickOption(el) {
+  if (!questions.length || result !== null) return;
+  stopAllVoice();
+  $('heard').textContent = 'തിരഞ്ഞെടുത്തത്: ' + el.textContent;
+  document.querySelectorAll('#options .opt').forEach(o => o.classList.remove('hit-ok', 'hit-bad'));
+  el.classList.add(el.dataset.ok === '1' ? 'hit-ok' : 'hit-bad');
+  applyResult(el.dataset.ok === '1' ? 'ok' : 'bad');
+}
+
 /* ---------- മൈക്ക് ---------- */
 function toggleMic() {
+  if (mode !== 'hard' && answerMode === 'click') return;
   if (recording) { stopMic(); return; }
   startMic();
 }
@@ -591,7 +613,7 @@ function startMic() {
     const alts = [];
     for (let k = 0; k < res.length; k++) alts.push(res[k].transcript);
     $('heard').textContent = 'കേട്ടത്: ' + (alts[0] || '—');
-    if (mode === 'soft') highlightOptions(alts);
+    if (mode !== 'hard') highlightOptions(alts);
     const j = judgeAlts(alts);
     if (j) applyResult(j);
     else $('micLabel').textContent = 'ഉത്തരം വ്യക്തമല്ല — ടീച്ചർ ✅ / ❌ തീരുമാനിക്കുക';
@@ -625,6 +647,7 @@ function requeueIfWrong() {
 function nextQuestion() {
   if (!questions.length) return;
   requeueIfWrong();
+  streakKeep = mode === 'streak' && result === 'ok';
   if (qi >= questions.length - 1) { finishGame(); return; }
   qi++;
   showQuestion();
