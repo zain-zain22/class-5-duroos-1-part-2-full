@@ -1,5 +1,5 @@
 {
-  "version": 1798001109589,
+  "version": 1798514449399,
   "classes": [
     {
       "id": "cls_1",
@@ -162,6 +162,144 @@
         "classId": "cls_mxcok69n3c6",
         "status": {
           "ch_mxcol08gakf": "unlocked"
+        }
+      }
+    },
+    "THAJUL FALAH MADRASA, CORNICHE KADALUNDI": {
+      "MUHAMMED SHAMMAS K": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "MUHAMMED ASHIR N": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "MUHAMMED SAEED A": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "FATHIMA RAZZANA V": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "locked",
+          "ch_mxzn7f1vi8y": "locked"
+        }
+      },
+      "ZEHRA FATHIMA M": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "SAYYID MUHAMMED RABEEH BUKHARI": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "SAYYID HUSAIN HILAL": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "MUHAMMED HAZIM V": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "MUHAMMED ROUSHAN V": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "MUHAMMED IHSAN A": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "SHIFIN ROSHAN PK": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "NAJA SHERIN EK": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "BASILA SANA M": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "AMINA MEHNOOR N": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "ZIYA FATHIMA KP": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "ISHAL MARYAM C": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
+        }
+      },
+      "MUHAMMED RINSHAD PK": {
+        "classId": "cls_mxzmnxyd0pv",
+        "status": {
+          "ch_mxzmp7iemno": "unlocked",
+          "ch_mxzmrlr18jq": "unlocked",
+          "ch_mxzn7f1vi8y": "unlocked"
         }
       }
     }
