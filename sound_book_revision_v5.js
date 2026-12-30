@@ -69,16 +69,59 @@
     showNextQuizQuestion();
   }
 
+  // വിഷയ സർട്ടിഫിക്കറ്റ്: പ്രാക്ടീസും ചലഞ്ചും രണ്ടും പൂർത്തിയായാൽ
+  function downloadSubjectCertificate(sub) {
+    const p = savedRev(sub, 'practice');
+    const c = savedRev(sub, 'challenge');
+    if (!p || !p.done || !c || !c.done) return alert('പ്രാക്ടീസും ചലഞ്ചും പൂർത്തിയാക്കിയ ശേഷം സർട്ടിഫിക്കറ്റ് ലഭിക്കും.');
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 800; canvas.height = 580;
+    const ctx = canvas.getContext('2d');
+
+    const grad = ctx.createRadialGradient(400, 290, 50, 400, 290, 700);
+    grad.addColorStop(0, '#002b52'); grad.addColorStop(1, '#000814');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, 800, 580);
+    ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 8; ctx.strokeRect(15, 15, 770, 550);
+    ctx.strokeStyle = 'rgba(255,215,0,0.4)'; ctx.lineWidth = 2; ctx.strokeRect(27, 27, 746, 526);
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffd700'; ctx.font = 'bold 34px sans-serif';
+    ctx.fillText('🎓 ഡിജിറ്റൽ സൗണ്ട് ബുക്ക് 🎓', 400, 75);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 24px sans-serif';
+    ctx.fillText('വിഷയ സർട്ടിഫിക്കറ്റ്', 400, 130);
+    ctx.fillStyle = '#ffd700'; ctx.font = 'bold 32px sans-serif';
+    ctx.fillText(currentStudent, 400, 215);
+    ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.font = '16px sans-serif';
+    ctx.fillText(`മദ്രസ: ${currentMadrasa}  |  ക്ലാസ്: ${myClass.name}`, 400, 255);
+    ctx.fillText(`വിഷയം: ${sub.name}`, 400, 285);
+
+    ctx.fillStyle = 'rgba(255, 215, 0, 0.05)'; ctx.fillRect(80, 310, 640, 140);
+    ctx.strokeStyle = 'rgba(255, 215, 0, 0.2)'; ctx.strokeRect(80, 310, 640, 140);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#ffd700'; ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(`📝 പ്രാക്ടീസ് പെനാൽറ്റി: ${p.penalty}`, 110, 345);
+    ctx.fillText(`🏆 ചലഞ്ച് പെനാൽറ്റി: ${c.penalty}`, 110, 385);
+    ctx.fillText(`📅 പൂർത്തിയാക്കിയ തീയതി: ${c.date}`, 110, 425);
+
+    ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = 'bold 16px sans-serif';
+    ctx.fillText('✨ വിഷയം മുഴുവൻ പൂർത്തിയാക്കിയതിന് അഭിനന്ദനങ്ങൾ! ✨', 400, 500);
+
+    const link = document.createElement('a');
+    link.download = `Subject_Certificate_${currentStudent}_${sub.name}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+
   function finishRevision() {
     const { sub, mode } = rev;
     localStorage.setItem(revKey(sub, mode), JSON.stringify({
       done: true,
-      penalty: userStats.penaltyPoints,
+      penalty: mode === 'practice' ? (userStats.penaltyPractice || 0) : (userStats.penaltyChallenge || 0),
       date: new Date().toLocaleDateString('en-GB')
     }));
     revActive = false;
     quizMode = 'practice';
-    alert(`🎉 ${sub.name} ${modeLabel(mode)} പൂർത്തിയായി! പെനാൽറ്റി: ${userStats.penaltyPoints}`);
+    alert(`🎉 ${sub.name} ${modeLabel(mode)} പൂർത്തിയായി! പെനാൽറ്റി: ${mode === 'practice' ? (userStats.penaltyPractice || 0) : (userStats.penaltyChallenge || 0)}`);
     showChapterList();
   }
 
@@ -161,6 +204,16 @@
       });
 
       card.appendChild(row);
+
+      const pDone = savedRev(sub, 'practice');
+      const cDone = savedRev(sub, 'challenge');
+      if (pDone && pDone.done && cDone && cDone.done) {
+        const cb = document.createElement('button');
+        cb.style.cssText = 'width:100%; margin:8px 0 0 0; padding:10px; font-size:13px; background:#2ecc71;';
+        cb.textContent = '📜 വിഷയ സർട്ടിഫിക്കറ്റ് ഡൗൺലോഡ്';
+        cb.onclick = () => downloadSubjectCertificate(sub);
+        card.appendChild(cb);
+      }
       wrap.appendChild(card);
     });
 
