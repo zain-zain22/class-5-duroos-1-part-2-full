@@ -125,6 +125,7 @@
 
     <button id="btnStart" class="green">ആരംഭിക്കുക ▶</button>
     <div id="setupMsg" class="msg"></div>
+    <button id="btnRetry" class="small hidden" onclick="location.reload()">🔄 വീണ്ടും ലോഡ് ചെയ്യുക</button>
     <p class="hint">മൈക്കിന് Chrome ബ്രൗസർ ഉപയോഗിക്കുക. പോയിന്റുകൾ ഈ കമ്പ്യൂട്ടറിൽ സേവ് ആകും.</p>
   </div>
 </div>
@@ -202,9 +203,12 @@ function escHtml(s) {
 /* ---------- ഡാറ്റ ലോഡ് ---------- */
 async function init() {
   try {
-    curr = await (await fetch('data/curriculum_data.json?t=' + Date.now())).json();
+    const r = await fetch('data/curriculum_data.json?t=' + Date.now());
+    if (!r.ok) throw new Error('ഫയൽ കിട്ടിയില്ല (HTTP ' + r.status + ')');
+    curr = await r.json();
   } catch (e) {
-    $('setupMsg').textContent = 'ഡാറ്റ ലോഡ് ചെയ്യാനായില്ല. ഈ ഫയൽ സൗണ്ട് ബുക്കിന്റെ data ഫോൾഡറുള്ള സ്ഥലത്ത് വെച്ച് വെബ് സെർവറിൽ തുറക്കുക.';
+    $('setupMsg').textContent = 'ക്ലാസ് ഡാറ്റ ലോഡ് ആയില്ല: ' + e.message + '. താഴെയുള്ള ബട്ടൺ അമർത്തി വീണ്ടും ശ്രമിക്കുക.';
+    $('btnRetry').classList.remove('hidden');
     return;
   }
   const mSel = $('sMadrasa');
@@ -213,6 +217,7 @@ async function init() {
     mSel.insertAdjacentHTML('beforeend', `<option value="${escHtml(m)}">${escHtml(m)}</option>`);
   });
   if (!mSel.options.length) $('setupMsg').textContent = 'മദ്രസ/കുട്ടികളുടെ ഡാറ്റ ഇല്ല.';
+  else $('setupMsg').textContent = `ലോഡ് ആയി: ${(curr.classes || []).length} ക്ലാസ്, ${mSel.options.length} മദ്രസ`;
 
   const cSel = $('sClass');
   cSel.innerHTML = '';
@@ -641,7 +646,7 @@ function requeueIfWrong() {
   if (result !== 'bad' || (q.retries || 0) >= 2) return;
   const gap = 3 + Math.floor(Math.random() * 4);
   const pos = Math.min(qi + 1 + gap, questions.length);
-  questions.splice(pos, 0, { ...q, retries: (q.retries || 0) + 1 });
+  questions.splice(pos, 0, Object.assign({}, q, { retries: (q.retries || 0) + 1 }));
 }
 
 function nextQuestion() {
@@ -692,8 +697,9 @@ $('btnPlayQ').onclick = () => {
   else if (q.text) speak(q.text, lang, null);
 };
 $('btnFull').onclick = () => {
-  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
-  else document.exitFullscreen?.();
+  var el = document.documentElement;
+  if (!document.fullscreenElement) { if (el.requestFullscreen) el.requestFullscreen(); }
+  else if (document.exitFullscreen) document.exitFullscreen();
 };
 $('btnSettings').onclick = () => {
   stopMic();
@@ -727,6 +733,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'p') $('btnPlayQ').click();
 });
 
+window.onerror = (m) => { $('setupMsg').textContent = 'പിശക്: ' + m; };
 init();
 </script>
 </body>
