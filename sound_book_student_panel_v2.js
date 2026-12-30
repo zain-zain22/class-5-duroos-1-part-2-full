@@ -147,8 +147,8 @@
     // തെറ്റ്
     selectedBtn.classList.add('wrong');
     selectedBtn.innerHTML = '❌ ' + selectedBtn.innerHTML;
-    addPenalty(10);
-    document.getElementById('quizPenaltyDisplay').innerText = `പെനാൽറ്റി: +${userStats.penaltyPoints}`;
+    addPenalty(10, quizMode);
+    document.getElementById('quizPenaltyDisplay').innerText = `പെനാൽറ്റി: +${modePenalty()}`;
 
     // ശരിയുത്തരം ഹൈലൈറ്റ് ചെയ്യുക
     const correctBtn = document.querySelector('#quizOptionsContainer .btn-quiz-opt[data-type="correct"]');
