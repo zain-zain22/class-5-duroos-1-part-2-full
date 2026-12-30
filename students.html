@@ -119,6 +119,9 @@
       <label style="display:block; text-align:left; font-weight:bold; color:#34495e; font-size:14px;">🏫 മദ്രസ തിരഞ്ഞെടുക്കുക:</label>
       <select id="madrasaSelect" onchange="onMadrasaChanged()"></select>
       
+      <label id="classLabel" style="display:block; text-align:left; font-weight:bold; color:#34495e; font-size:14px;">🎓 ക്ലാസ് തിരഞ്ഞെടുക്കുക:</label>
+      <select id="classSelect" onchange="onClassChanged()"></select>
+
       <label style="display:block; text-align:left; font-weight:bold; color:#34495e; font-size:14px;">👤 കുട്ടിയുടെ പേര്:</label>
       <select id="studentSelect"></select>
       
@@ -354,7 +357,8 @@
 
         <div class="cert-row"><span>കുട്ടിയുടെ പേര്:</span> <b id="mCertStudentName" style="color:var(--gold)">-</b></div>
         <div class="cert-row"><span>മദ്രസ:</span> <b id="mCertMadrasaName">-</b></div>
-        <div class="cert-row"><span>ആകെ പെനാൽറ്റി പോയിന്റ്:</span> <b id="mCertTotalPenalty" style="color:var(--danger)">0 (കുറഞ്ഞ തെറ്റുകൾ)</b></div>
+        <div class="cert-row"><span>പ്രാക്ടീസ് പെനാൽറ്റി:</span> <b id="mCertPractice" style="color:var(--danger)">0</b></div>
+        <div class="cert-row"><span>ചലഞ്ച് പെനാൽറ്റി:</span> <b id="mCertChallenge" style="color:var(--danger)">0</b></div>
         <div class="cert-row"><span>വായനാ കൃത്യത (Accuracy):</span> <b id="mCertReadingAccuracy" style="color:var(--success)">0%</b></div>
         <div class="cert-row"><span>പൂർത്തിയാക്കിയ തീയതി:</span> <b id="mCertDate">-</b></div>
 
@@ -391,6 +395,8 @@
 
   let userStats = {
     penaltyPoints: 0,
+    penaltyPractice: 0,
+    penaltyChallenge: 0,
     readingAccuracy: 100,
     progress: { video: false, revision: false, bookword: false, word: false, reading: false, points: false, qprac: false, qchal: false }
   };
@@ -472,11 +478,36 @@
   }
 
   function onMadrasaChanged() {
+    let cSel = document.getElementById('classSelect');
+    cSel.innerHTML = "";
+    let show = !!curriculum;
+    document.getElementById('classLabel').style.display = show ? 'block' : 'none';
+    cSel.style.display = show ? 'block' : 'none';
+    if(show) {
+      (curriculum.classes || []).forEach(c => {
+        let opt = document.createElement('option');
+        opt.value = c.id; opt.innerText = c.name;
+        cSel.appendChild(opt);
+      });
+    }
+    onClassChanged();
+  }
+
+  // തിരഞ്ഞെടുത്ത ക്ലാസ്സിലെ കുട്ടികൾ മാത്രം. ക്ലാസ് നൽകാത്ത കുട്ടികൾ ആദ്യ ക്ലാസ്സിൽ കാണും.
+  function onClassChanged() {
     let m = document.getElementById('madrasaSelect').value;
+    let classId = curriculum ? document.getElementById('classSelect').value : null;
     let sSel = document.getElementById('studentSelect');
     sSel.innerHTML = "";
     if(!m || !masterList[m]) return;
-    masterList[m].sort().forEach(s => {
+    let recs = (curriculum && curriculum.students && curriculum.students[m]) || {};
+    let firstClassId = curriculum && curriculum.classes && curriculum.classes[0] ? curriculum.classes[0].id : null;
+    masterList[m].slice().sort().forEach(s => {
+      if(curriculum) {
+        let r = recs[s];
+        let cid = (r && r.classId) ? r.classId : firstClassId;
+        if(cid !== classId) return;
+      }
       let opt = document.createElement('option');
       opt.value = s; opt.innerText = s;
       sSel.appendChild(opt);
@@ -509,13 +540,21 @@
   }
 
   function updateHeaderScore() {
-    document.getElementById('headerScoreBadge').innerText = `പെനാൽറ്റി പോയിന്റ്: ${userStats.penaltyPoints}`;
+    document.getElementById('headerScoreBadge').innerText = `${penaltyBadgeText()}`;
     let savedKey = `stats_${currentStudent}_${currentMadrasa}`;
     localStorage.setItem(savedKey, JSON.stringify(userStats));
   }
 
-  function addPenalty(pts = 10) {
+  function modePenalty() {
+    return quizMode === 'challenge' ? (userStats.penaltyChallenge || 0) : (userStats.penaltyPractice || 0);
+  }
+  function penaltyBadgeText() {
+    return `പ്രാക്ടീസ് പെനാൽറ്റി: ${userStats.penaltyPractice || 0} | ചലഞ്ച് പെനാൽറ്റി: ${userStats.penaltyChallenge || 0}`;
+  }
+  function addPenalty(pts = 10, kind = null) {
     userStats.penaltyPoints += pts;
+    if (kind === 'practice') userStats.penaltyPractice = (userStats.penaltyPractice || 0) + pts;
+    else if (kind === 'challenge') userStats.penaltyChallenge = (userStats.penaltyChallenge || 0) + pts;
     updateHeaderScore();
   }
 
@@ -1193,7 +1232,7 @@
     quizOptionClicked = false;
     document.getElementById('quizNextBtn').classList.add('hidden');
     document.getElementById('quizProgressDisplay').innerText = `ചോദ്യം: (ബാക്കി: ${activeQuizQuestions.length + 1})`;
-    document.getElementById('quizPenaltyDisplay').innerText = `പെനാൽറ്റി: +${userStats.penaltyPoints}`;
+    document.getElementById('quizPenaltyDisplay').innerText = `പെനാൽറ്റി: +${modePenalty()}`;
 
     document.getElementById('question-box').innerText = currentQuizQuestion.qText;
     playQuizAudio('q', currentQuizQuestion.qSrc, () => {
@@ -1251,8 +1290,8 @@
     } else {
       selectedBtn.classList.add('wrong');
       selectedBtn.innerHTML = `❌ ${selectedBtn.innerHTML}`;
-      addPenalty(10);
-      document.getElementById('quizPenaltyDisplay').innerText = `പെനാൽറ്റി: +${userStats.penaltyPoints}`;
+      addPenalty(10, quizMode);
+      document.getElementById('quizPenaltyDisplay').innerText = `പെനാൽറ്റി: +${modePenalty()}`;
 
       if(quizMode === 'practice') {
         let right = document.querySelector('#quizOptionsContainer .btn-quiz-opt[data-type="correct"]');
@@ -1276,7 +1315,8 @@
   function setupMasterCertModule() {
     document.getElementById('mCertStudentName').innerText = currentStudent;
     document.getElementById('mCertMadrasaName').innerText = currentMadrasa;
-    document.getElementById('mCertTotalPenalty').innerText = `${userStats.penaltyPoints} പോയിന്റ്`;
+    document.getElementById('mCertPractice').innerText = `${userStats.penaltyPractice || 0} പോയിന്റ്`;
+    document.getElementById('mCertChallenge').innerText = `${userStats.penaltyChallenge || 0} പോയിന്റ്`;
     document.getElementById('mCertReadingAccuracy').innerText = `${userStats.readingAccuracy}%`;
 
     let d = new Date();
@@ -1312,9 +1352,10 @@
 
     ctx.textAlign = "left"; ctx.fillStyle = "#ffd700"; ctx.font = "bold 16px sans-serif";
     let startX = 110, startY = 330, spacing = 35;
-    ctx.fillText(`❌ ആകെ പെനാൽറ്റി പോയിന്റ്: ${userStats.penaltyPoints}`, startX, startY);
-    ctx.fillText(`🎤 വായനാ കൃത്യത (Accuracy): ${userStats.readingAccuracy}%`, startX, startY + spacing);
-    ctx.fillText(`✨ സ്റ്റാറ്റസ്: വിജയിച്ചു (All Completed)`, startX, startY + (spacing * 2));
+    ctx.fillText(`📝 പ്രാക്ടീസ് പെനാൽറ്റി: ${userStats.penaltyPractice || 0}`, startX, startY);
+    ctx.fillText(`🏆 ചലഞ്ച് പെനാൽറ്റി: ${userStats.penaltyChallenge || 0}`, startX, startY + spacing);
+    ctx.fillText(`🎤 വായനാ കൃത്യത (Accuracy): ${userStats.readingAccuracy}%`, startX, startY + (spacing * 2));
+    ctx.fillText(`✨ സ്റ്റാറ്റസ്: വിജയിച്ചു (All Completed)`, startX, startY + (spacing * 3));
 
     ctx.textAlign = "center"; ctx.fillStyle = "#ffffff"; ctx.font = "bold 16px sans-serif";
     ctx.fillText("✨ മികച്ച രീതിയിൽ പഠനം പൂർത്തിയാക്കിയതിന് അഭിനന്ദനങ്ങൾ! ✨", canvas.width / 2, 490);
@@ -1359,7 +1400,7 @@ async function fetchBackendData() {
 }
 
 function defaultStats() {
-  return { penaltyPoints: 0, readingAccuracy: 100, progress: { video: false, revision: false, bookword: false, word: false, reading: false, points: false, qprac: false, qchal: false } };
+  return { penaltyPoints: 0, penaltyPractice: 0, penaltyChallenge: 0, readingAccuracy: 100, progress: { video: false, revision: false, bookword: false, word: false, reading: false, points: false, qprac: false, qchal: false } };
 }
 function readSavedStats(key) { try { let s = localStorage.getItem(key); return s ? JSON.parse(s) : null; } catch(e) { return null; } }
 function statsKeyFor(chId) {
@@ -1377,7 +1418,7 @@ function loadStatsForCurrent() {
   if(saved) { userStats = Object.assign(defaultStats(), saved); userStats.progress = Object.assign(defaultStats().progress, saved.progress || {}); }
 }
 function updateHeaderScore() {
-  document.getElementById('headerScoreBadge').innerText = `പെനാൽറ്റി പോയിന്റ്: ${userStats.penaltyPoints}`;
+  document.getElementById('headerScoreBadge').innerText = `${penaltyBadgeText()}`;
   let key = statsKeyFor(currentChapterId);
   if(key) localStorage.setItem(key, JSON.stringify(userStats));
 }
@@ -1392,8 +1433,9 @@ function submitLogin() {
   document.getElementById('headerStudentBadge').innerText = badge;
   document.getElementById('chapterStudentBadge').innerText = badge;
   if(curriculum) {
+    let selClass = document.getElementById('classSelect').value;
     myRec = (curriculum.students[currentMadrasa] || {})[currentStudent] || null;
-    myClass = curriculum.classes.find(c => myRec && c.id === myRec.classId) || null;
+    myClass = curriculum.classes.find(c => c.id === selClass) || null;
     if(!myClass) { myClass = curriculum.classes[0]; myRec = null; }   // ക്ലാസ്സ് നൽകാത്ത കുട്ടി: എല്ലാം തുറന്നിരിക്കും
     currentChapterId = null;
     showChapterList();
